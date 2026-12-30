@@ -1,0 +1,90 @@
+{
+  "brand": "Quits Assistant",
+  "networks": [
+    {
+      "name": "quits_desk",
+      "front_man": "quits_desk",
+      "hocon": "./quits_desk.network.json",
+      "description": "Run a clearing round, ask why it is the most possible, or tell me who owes whom and I will work out what cancels.",
+      "tags": [
+        "agentified-website",
+        "trade-credit",
+        "clearing"
+      ],
+      "sample_queries": [
+        "Run a clearing round for my firm.",
+        "Why did that much cancel, and how do I know it is the most possible?",
+        "Keep invoice BB-064 out and run it again.",
+        "Ravi owes Meena 900, Meena owes Joseph 700 and Joseph owes Ravi 650. What cancels?",
+        "Ask Kaveri Yarns which invoices it keeps out."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://quits.jayanthdolai.workers.dev/v1",
+    "publisher_funded": true,
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://quits-tulsi.jayanthdolai.workers.dev",
+    "https://quits-kaveri.jayanthdolai.workers.dev",
+    "https://quits-meher.jayanthdolai.workers.dev",
+    "https://quits-bhairav.jayanthdolai.workers.dev",
+    "https://quits-sarathi.jayanthdolai.workers.dev"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the five demo firms in allowed_peers, after the visitor agrees, plus this page's own actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "quits_desk",
+    "front_man": "quits_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#2340e0"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "quits_desk",
+        "front_man": "quits_desk",
+        "aliases": [
+          "quits_desk",
+          "quits_desk"
+        ],
+        "url": "quits_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_clearing_state",
+      "hold_invoice",
+      "run_clearing",
+      "sign_and_settle",
+      "look_inside_demo",
+      "clear_debt_list"
+    ]
+  }
+}

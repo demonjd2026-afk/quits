@@ -1,0 +1,68 @@
+{
+  "brand": "%NAME%",
+  "networks": [
+    {
+      "name": "%ID%_clerk",
+      "front_man": "%ID%_clerk",
+      "hocon": "./%ID%_clerk.network.json",
+      "description": "Ask %NAME% how it clears invoices. Invented demo firm.",
+      "tags": [
+        "trade-credit",
+        "clearing",
+        "demo"
+      ],
+      "sample_queries": [
+        "Which invoices do you keep out of clearing?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "%HOME%/v1",
+    "publisher_funded": true,
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://firm.example"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only its own MCP server."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "%ID%_clerk",
+    "front_man": "%ID%_clerk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#2340e0"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "%ID%_clerk",
+        "front_man": "%ID%_clerk",
+        "aliases": [
+          "%ID%_clerk"
+        ],
+        "url": "%ID%_clerk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": false,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  }
+}

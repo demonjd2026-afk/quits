@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>%NAME% (demo firm)</title>
+  <meta name="description" content="%NAME% is an invented firm in the Quits demo. Its site keeps its own books and clears loops of debt with its trading partners.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+  <link rel="agent-manifest" href="./agent-manifest.json">
+  <link rel="stylesheet" href="./firm.css">
+  <script type="module" src="./firm.js"></script>
+</head>
+<body class="%ID%">
+  <main>
+    <h1>%NAME%</h1>
+    <p class="trade">%TRADE%. An invented firm in the <a href="%HOME%">Quits</a> demo.</p>
+    <dl>
+      <div><dt>How we clear invoices</dt><dd>%RULES%</dd></div>
+      <div><dt>Our books</dt><dd>Kept on this server. No page shows them, and a trading partner sees only the invoices it already shares with us.</dd></div>
+      <div><dt>Our public keys</dt><dd><span id="seal">Reading</span><span id="sign"></span>Other firms check these here before they join a round with us.</dd></div>
+      <div><dt>For agents</dt><dd><a href="./agent-manifest.json">Agent manifest</a>, <a href="./%ID%_clerk.network.json">agent network</a>, and an MCP server at <code>/mcp</code>.</dd></div>
+    </dl>
+  </main>
+</body>
+</html>

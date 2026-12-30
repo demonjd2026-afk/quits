@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "quits_desk",
+      "front_man": "quits_desk",
+      "aliases": [
+        "quits_desk",
+        "quits_desk"
+      ],
+      "url": "quits_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
