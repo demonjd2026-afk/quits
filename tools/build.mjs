@@ -64,7 +64,7 @@ function buildFirm(firm, local) {
   writeFileSync(join(folder, `${net}.network.json`), json(parseHocon(source)));
   writeFileSync(join(folder, "agent-manifest.json"), fill(read(ROOT, "firm", "agent-manifest.json")));
   writeFileSync(join(folder, "links.json"), json({ version: 1, networks: { [net]: {} } }));
-  writeFileSync(join(folder, "_headers"), `${["agent-manifest.json", `${net}.network.json`, "links.json"].map((name) => `/${name}\n  Access-Control-Allow-Origin: *\n`).join("")}/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n`);
+  writeFileSync(join(folder, "_headers"), `${["agent-manifest.json", `${net}.network.json`, "links.json"].map((name) => `/${name}\n  Access-Control-Allow-Origin: *\n`).join("")}/index.html\n  Content-Security-Policy: frame-ancestors 'none'\n  X-Frame-Options: DENY\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n`);
   const origins = Object.fromEntries(PEERS.map((peer) => [peer.id, originOf(peer, local)]));
   writeFileSync(join(OUT, `${firm.id}.wrangler.json`), json({
     name: `quits-${firm.id}`,

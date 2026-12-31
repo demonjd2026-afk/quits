@@ -101,9 +101,10 @@ export class Desk {
       this.set({ phase: "ready", result: result, mine: this.party.statement() });
       return this.summary();
     } catch (error) {
-      this.set({ phase: "failed", error: error.message });
-      this.note("stop", error.message);
-      return Desk.refuse(error.message);
+      const reason = error.message.includes("Nothing changed") ? error.message : `${error.message} Nothing changed. Try again in a moment.`;
+      this.set({ phase: "failed", error: reason });
+      this.note("stop", reason);
+      return Desk.refuse(reason);
     }
   }
 
@@ -240,7 +241,8 @@ export class Desk {
   }
 
   static money(amount) {
-    return `₹${(amount / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+    const paise = amount % 100 ? 2 : 0;
+    return `₹${(amount / 100).toLocaleString("en-IN", { minimumFractionDigits: paise, maximumFractionDigits: paise })}`;
   }
 
   /** The visitor's result in plain sentences, so a model repeats them and works out nothing. */

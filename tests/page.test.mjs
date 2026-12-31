@@ -65,3 +65,12 @@ test("the page itself words each change, so a model has nothing to work out", ()
   ]);
   assert.equal(Desk.sentences(partners, true)[1], "Kaveri Yarns owes you ₹0. It was ₹1,75,000 before the round.");
 });
+
+test("an amount that could be read two ways is refused, not guessed", () => {
+  for (const amount of ["1,00", "1,,,2", ",5", "12,34", "1,2345", "5,"]) {
+    assert.match(Debts.parse(`A owes B ${amount}`).problems[0] || `read ${amount}`, /Line 1/);
+  }
+  for (const [amount, paise] of [["1,000", 100000], ["1,20,000", 12000000], ["1,200,000.50", 120000050], ["Rs 1,000/-", 100000], ["100 rupees", 10000], ["100.", 10000], ["१००", 10000]]) {
+    assert.equal(Debts.parse(`A owes B ${amount}`).debts[0]?.amount, paise, amount);
+  }
+});

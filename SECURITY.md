@@ -20,6 +20,8 @@
 | Someone passes off a worse result as the best | Each firm checks its own invoices against the levels, and the totals must be equal | `protocol.test.mjs` |
 | Some firms settle and others do not | Nobody applies anything until every signature on the same terms checks out | `protocol.test.mjs` |
 | A model signs or contacts a firm by itself | Both actions are marked irreversible, so the browser asks. The agent that talks to visitors cannot sign | `page.test.mjs` |
+| Someone makes a receipt with invented keys and puts real firms' names on it | The page compares every key in a receipt with the one on that firm's own site before it says "Genuine" | `protocol.test.mjs` |
+| Another site frames the page and tricks a visitor into clicking Sign | The page refuses to be framed (`frame-ancestors 'none'`). Only the agent bridge can be | `site/_headers` |
 | Instructions hidden in pasted text | It goes to an agent with no tools | |
 
 ## What is not defended

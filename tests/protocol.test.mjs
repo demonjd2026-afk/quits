@@ -216,3 +216,20 @@ test("a receipt can be checked by anyone, and any change to it shows", async () 
     assert.equal((await Receipt.check(copy)).ok, false);
   }
 });
+
+test("a receipt signed with invented keys is not called genuine", async () => {
+  const { parties, courier } = await town(3, LOOP);
+  await courier.run();
+  await courier.settle();
+  const receipt = Receipt.make({ round: parties[0].round, roster: parties[0].roster, shares: courier.shares, votes: courier.votes, when: "2027-01-01T00:00:00Z" });
+  const [visitor, ...rest] = receipt.firms;
+  const firms = rest.map((entry) => ({ id: entry.id, name: entry.id }));
+  const published = (firm) => rest.find((entry) => entry.id === firm.id).card;
+  assert.deepEqual(await Receipt.confirm(receipt, firms, visitor.id, async (firm) => published(firm)), { ok: true, confirmed: 2 });
+  // The forger's file is consistent, so only the firms' own sites give it away.
+  assert.equal((await Receipt.check(receipt)).ok, true);
+  const forged = await Receipt.confirm(receipt, firms, visitor.id, async () => IDENTITIES[5].card);
+  assert.match(forged.reason, /^Not genuine/);
+  assert.match((await Receipt.confirm(receipt, firms, visitor.id, async () => { throw new Error("down"); })).reason, /^Not confirmed/);
+  assert.equal((await Receipt.confirm(receipt, firms.slice(1), visitor.id, async (firm) => published(firm))).ok, false);
+});

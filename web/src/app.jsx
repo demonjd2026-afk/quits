@@ -5,10 +5,12 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { Receipt } from "@site/core/receipt.js";
 import { Debts } from "@site/core/debts.js";
 import { desk, Desk } from "@site/js/desk.js";
+import { RemoteSeat } from "@site/js/remote-seat.js";
 import { FIRMS, ME, nameOf } from "@site/js/town.js";
 import { DYES, Town } from "./scene.jsx";
 
 const money = Desk.money;
+const count = (number, noun) => `${number} ${noun}${number === 1 ? "" : "s"}`;
 const useDesk = () => useSyncExternalStore(desk.subscribe, desk.getState);
 
 // Thread colours for each theme. The stylesheet's --owe, --owed and --other match them.
@@ -45,7 +47,10 @@ export function Mark({ size = 40 }) {
   );
 }
 
-const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+// One thing at a time may move the page. If the browser scrolled while Lenis was still easing
+// out of a wheel turn, Lenis would win and the button would seem to do nothing.
+let scroller = null;
+const go = (id) => (scroller ? scroller.scrollTo(`#${id}`, { force: true }) : document.getElementById(id)?.scrollIntoView());
 
 // Loading: a thread winds into the mark, once, and never holds the page back.
 function Loader() {
@@ -74,12 +79,12 @@ function Nav() {
   const { scrollY, scrollYProgress } = useScroll();
   const [small, setSmall] = useState(false);
   const [here, setHere] = useState("");
-  useMotionValueEvent(scrollY, "change", (y) => setSmall(y > 80));
-  useEffect(() => {
-    const watcher = new IntersectionObserver((entries) => entries.forEach((entry) => entry.isIntersecting && setHere(entry.target.id)), { rootMargin: "-45% 0px -50% 0px" });
-    const timer = setTimeout(() => ["top", ...SECTIONS.map(([id]) => id)].forEach((id) => document.getElementById(id) && watcher.observe(document.getElementById(id))), 300);
-    return () => { clearTimeout(timer); watcher.disconnect(); };
-  }, []);
+  useMotionValueEvent(scrollY, "change", (y) => {
+    setSmall(y > 80);
+    // The section across the middle of the window is the one being read.
+    const passed = SECTIONS.filter(([id]) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= window.innerHeight / 2);
+    setHere(passed.at(-1)?.[0] || "");
+  });
   return (
     <header className={`nav ${small ? "is-small" : ""}`}>
       <a className="brand" href="#top" aria-label="Quits, top of page">
@@ -121,7 +126,7 @@ function Money({ value }) {
     const run = animate(raw, value, { duration: 1.1, ease: [0.2, 0.8, 0.2, 1] });
     return () => run.stop();
   }, [raw, value]);
-  return <span className="money">{money(shown === Math.round(value / 100) * 100 ? value : shown)}</span>;
+  return <span className={`money ${money(value).length > 13 ? "is-long" : ""}`}>{money(shown === Math.round(value / 100) * 100 ? value : shown)}</span>;
 }
 
 // Landing.
@@ -270,8 +275,15 @@ function useStage(view) {
 function Consent({ kind, onClose }) {
   const ref = useRef();
   const state = useDesk();
-  useEffect(() => { ref.current?.showModal(); }, []);
+  const agreed = useRef(false);
+  // The browser forgets who opened a dialog that is taken off the page, so hand focus back.
+  useEffect(() => {
+    const opener = document.activeElement;
+    ref.current?.showModal();
+    return () => (!agreed.current && opener?.isConnected ? opener : document.getElementById("tab-round"))?.focus({ preventScroll: true });
+  }, []);
   const agree = () => {
+    agreed.current = true;
     onClose();
     (kind === "run" ? desk.run() : desk.settle()).catch(() => {});
   };
@@ -435,7 +447,13 @@ function LivePanel() {
     } catch {
       value = null;
     }
-    setChecked(await Receipt.check(value));
+    const signed = await Receipt.check(value);
+    if (!signed.ok) {
+      setChecked(signed);
+      return;
+    }
+    setChecked({ waiting: true });
+    setChecked({ ...signed, ...await Receipt.confirm(value, FIRMS, ME.id, RemoteSeat.readCard) });
   };
   const up = FIRMS.filter((firm) => sites[firm.id]?.online).length;
   const slowest = Math.max(1, ...FIRMS.map((firm) => sites[firm.id]?.ms || 0));
@@ -459,16 +477,16 @@ function LivePanel() {
         {log.length ? <Feed log={log} /> : <p>Nothing yet. No firm is contacted until you agree to a round.</p>}
       </Card>
       <Card icon={ShieldCheck} title="Check a receipt">
-        <p>Anyone holding a receipt can check all its signatures here. The file stays in this tab.</p>
+        <p>Checks every signature, then compares the keys with the ones on the five firms' own sites. The file stays in this tab.</p>
         <label className="button is-ghost"><Upload size={16} aria-hidden="true" />Choose a receipt<input type="file" accept="application/json,.json" onChange={read} /></label>
-        {checked ? <p role="status" className={checked.ok ? "signed" : "problem"}>{checked.ok ? `Genuine. ${checked.firms} firms cleared ${money(checked.cleared)} of ${money(checked.owed)}.` : checked.reason}</p> : null}
+        {checked?.waiting ? <p role="status">Asking the firms' sites for their keys</p> : checked ? <p role="status" className={checked.ok ? "signed" : "problem"}>{checked.ok ? `Genuine. ${checked.firms} firms cleared ${money(checked.cleared)} of ${money(checked.owed)}, and ${checked.confirmed} sites confirm their keys.` : checked.reason}</p> : null}
       </Card>
     </div>
   );
 }
 
 function Loops() {
-  const { inside } = useDesk();
+  const { inside, mode } = useDesk();
   const names = inside.firms.map((firm) => firm.id);
   if (!inside.loops.length) {
     return null;
@@ -478,7 +496,7 @@ function Loops() {
       <ul className="loops">{inside.loops.map((loop, index) => (
         <li key={index}>
           <b>{money(loop.amount)}<small>off each of {loop.names.length} debts</small></b>
-          <div className="route">{[...loop.names, loop.names[0]].map((id, at) => <span key={at}>{at ? <ArrowRight size={13} aria-label="owes" /> : null}<Firm id={id} names={names} short /></span>)}</div>
+          <div className="route">{[...loop.names, loop.names[0]].map((id, at) => <span key={at}>{at ? <ArrowRight size={13} aria-label="owes" /> : null}<Firm id={id} names={names} short={mode === "town"} /></span>)}</div>
         </li>
       ))}</ul>
     </Card>
@@ -527,7 +545,7 @@ function ProofPanel() {
       </div>
     );
   }
-  const levels = inside ? [...Map.groupBy(inside.firms, (firm) => firm.level)].sort((a, b) => b[0] - a[0]) : [];
+  const levels = inside ? [...new Set(inside.firms.map((firm) => firm.level))].sort((a, b) => b - a).map((level) => [level, inside.firms.filter((firm) => firm.level === level)]) : [];
   const names = inside?.firms.map((firm) => firm.id);
   const share = (value) => `${result.owed ? (value / result.owed) * 100 : 0}%`;
   return (
@@ -583,7 +601,10 @@ function ListPanel({ onRun }) {
 const VIEWS = [["mine", "What you see"], ["before", "All debts before"], ["after", "All debts after"], ["levels", "The proof"]];
 
 function LivePill() {
-  const { sites, phase } = useDesk();
+  const { sites, phase, mode } = useDesk();
+  if (mode === "list") {
+    return <p className="live is-up"><i />Your own list, worked out in this tab</p>;
+  }
   const known = Object.values(sites);
   const up = known.filter((site) => site.online);
   const slow = Math.max(0, ...up.map((site) => site.ms));
@@ -618,6 +639,18 @@ function DeskSection() {
     const timer = setTimeout(() => setView("after"), 2200);
     return () => clearTimeout(timer);
   }, [inside, mode]);
+  // Arrow keys, Home and End move between tabs, as in any tab list.
+  const steer = (event) => {
+    const at = TABS.findIndex(([id]) => id === tab);
+    const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: -1 }[event.key];
+    if (to === undefined) {
+      return;
+    }
+    event.preventDefault();
+    const [id] = TABS.at(to % TABS.length);
+    setTab(id);
+    document.getElementById(`tab-${id}`).focus();
+  };
   const listen = useCallback((hear) => desk.watch((event) => {
     if (event.type === "step") {
       setActive(event.firm);
@@ -637,7 +670,7 @@ function DeskSection() {
   const own = (test, name, icon, idle) => {
     const before = mine ? mineOf(test, "") : inBook(test);
     const now = mine ? mineOf(test, "After") : before;
-    const foot = !mine ? idle : phase === "settled" ? `Down from ${money(before)}` : `Once signed. Now ${money(before)}`;
+    const foot = !mine ? idle : now === before ? "This round does not change it" : phase === "settled" ? `Down from ${money(before)}` : `Once signed. Now ${money(before)}`;
     return { name: name, value: now, icon: icon, tone: `is-${test}`, left: before ? now / before : 0, foot: foot };
   };
   const owed = result?.owed || 0;
@@ -648,13 +681,13 @@ function DeskSection() {
     ? [
       own("owe", "You owe", ArrowUpRight, "To 2 firms"),
       own("owed", "Owed to you", ArrowDown, "By 3 firms"),
-      { name: "Town debt cancelled", value: cleared, icon: Scale, tone: "is-main", left: part, foot: result ? `${Math.round(part * 100)}% of ${money(owed)} owed` : "Run a round to find out" },
+      { name: result && phase !== "settled" ? "Town debt that cancels" : "Town debt cancelled", value: cleared, icon: Scale, tone: "is-main", left: part, foot: result ? `${Math.round(part * 100)}% of ${money(owed)} owed` : "Run a round to find out" },
       cash,
     ]
     : [
-      { name: "Owed in your list", value: owed, icon: ListPlus, tone: "is-owe", left: 1, foot: `${inside?.debts.length || 0} debts` },
+      { name: "Owed in your list", value: owed, icon: ListPlus, tone: "is-owe", left: 1, foot: count(inside?.debts.length || 0, "debt") },
       { name: "Cancels", value: cleared, icon: Scale, tone: "is-main", left: part, foot: `${Math.round(part * 100)}% of the total` },
-      { name: "Still to pay", value: owed - cleared, icon: ArrowUpRight, tone: "is-owed", left: 1 - part, foot: `${inside?.debts.filter((debt) => debt.after > 0).length || 0} debts left` },
+      { name: "Still to pay", value: owed - cleared, icon: ArrowUpRight, tone: "is-owed", left: 1 - part, foot: `${count(inside?.debts.filter((debt) => debt.after > 0).length || 0, "debt")} left` },
       cash,
     ];
 
@@ -683,9 +716,9 @@ function DeskSection() {
           ) : null}
         </div>
         <div className="desk-panel">
-          <div className="tabs" role="tablist" aria-label="Clearing desk">
+          <div className="tabs" role="tablist" aria-label="Clearing desk" onKeyDown={steer}>
             {TABS.map(([id, name, Icon]) => (
-              <button type="button" role="tab" key={id} id={`tab-${id}`} aria-selected={tab === id} aria-controls="desk-tabpanel" onClick={() => setTab(id)}>
+              <button type="button" role="tab" key={id} id={`tab-${id}`} aria-selected={tab === id} tabIndex={tab === id ? 0 : -1} aria-controls="desk-tabpanel" onClick={() => setTab(id)}>
                 {tab === id ? <motion.i layoutId="tab" transition={{ type: "spring", stiffness: 420, damping: 36 }} /> : null}
                 <Icon size={16} aria-hidden="true" /><span>{name}</span>
               </button>
@@ -711,7 +744,8 @@ export function Top() {
       return undefined;
     }
     const lenis = new Lenis({ autoRaf: true, anchors: true, prevent: (node) => Boolean(node.closest?.("#agent-app, dialog, textarea, .desk-panel")) });
-    return () => lenis.destroy();
+    scroller = lenis;
+    return () => { scroller = null; lenis.destroy(); };
   }, []);
   return <><Loader /><Nav /><main><Hero /><Story /><DeskSection /></main></>;
 }

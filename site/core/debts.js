@@ -6,7 +6,16 @@ export class Debts {
 
   static MAX_NAMES = 12;
 
-  static LINE = /^\s*(.{1,40}?)\s+(?:owes?|->|→|=>)\s+(.{1,40}?)\s*[:,]?\s+(?:₹|rs\.?|inr|\$|€|£)?\s*([\d,]+(?:\.\d{1,2})?)\s*$/iu;
+  static LINE = /^\s*(.{1,40}?)\s+(?:owes?|->|→|=>)\s+(.{1,40}?)\s*[:,]?\s+(?:₹|rs\.?|inr|\$|€|£)?\s*([\d०-९][\d०-९,]*(?:\.[\d०-९]{1,2})?)\s*(?:\/-|rupees?|rs\.?|inr)?\s*[.;,]?\s*$/iu;
+
+  // Commas must sit where Indian or Western numbers put them. "1,00" could mean 1 or 100,
+  // and a guess about money is worse than a question.
+  static AMOUNT = /^(?:\d+|\d{1,3}(?:,\d{2,3})*,\d{3})(?:\.\d+)?$/;
+
+  /** Digits as typed on an Indian keyboard, such as १२३, as plain digits. */
+  static plain(line) {
+    return line.replace(/[०-९]/g, (digit) => String(digit.charCodeAt(0) - 0x0966));
+  }
 
   /**
    * :param text: The list as typed.
@@ -21,8 +30,9 @@ export class Debts {
       return { names: names, debts: debts, problems: [`Keep the list to ${Debts.MAX_LINES} lines.`] };
     }
     lines.forEach((line, number) => {
-      const match = Debts.LINE.exec(line);
-      const amount = match ? Math.round(Number(match[3].replaceAll(",", "")) * 100) : 0;
+      const found = Debts.LINE.exec(line);
+      const match = found && Debts.AMOUNT.test(Debts.plain(found[3])) ? found : null;
+      const amount = match ? Math.round(Number(Debts.plain(match[3]).replaceAll(",", "")) * 100) : 0;
       if (!match || !Number.isSafeInteger(amount) || amount <= 0 || amount > 1e13) {
         problems.push(`Line ${number + 1} should read like "Asha owes Ravi 500".`);
         return;

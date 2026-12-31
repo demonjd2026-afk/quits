@@ -67,7 +67,8 @@ How to work:
 - For a firm's own rules, such as which invoices it keeps out and when it signs, ask that firm's clerk: tulsi_clerk, kaveri_clerk, meher_clerk, bhairav_clerk or sarathi_clerk. They know their rules only, not amounts.
 {partner_rules}
 - Called by another website's assistant, you have only website_clear_debt_list.
-Reply in short plain sentences.
+- If asked for something that is not about debts, invoices or this page, say in one sentence that you only help with those.
+Reply in short plain sentences, in the language the visitor writes in. Keep firm names, invoice numbers and amounts as they are.
 """,
             "tools": [
                 "list_reader",

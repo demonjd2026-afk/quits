@@ -290,7 +290,8 @@ export function Town({ nodes, threads, levels = false, known = () => true, activ
   // In the proof view the first firm of a shared level has its name on the left.
   const sides = new Map();
   if (levels) {
-    const rows = Map.groupBy(nodes, (node) => node.level || 0);
+    const rows = new Map();
+    nodes.forEach((node) => rows.set(node.level || 0, [...(rows.get(node.level || 0) || []), node]));
     for (const [level, row] of rows) {
       row.forEach((node, index) => {
         sides.set(node.id, row.length > 1 && index === 0 ? -1 : 1);

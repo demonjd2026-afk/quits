@@ -53,6 +53,8 @@ export class AssistantMount {
         originUrl: siteBase,
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
       });
+      // The agents panel scrolls, so a keyboard must be able to reach it.
+      document.querySelector("#agent-app .ns-agents")?.setAttribute("tabindex", "0");
       AssistantMount.engine = booted.engine;
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
       booted.engine.onActionConfirm = AssistantMount.review;

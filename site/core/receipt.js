@@ -12,7 +12,9 @@ export class Receipt {
   }
 
   /**
-   * Work every figure out again from the receipt itself.
+   * Work every figure out again from the receipt itself. This shows that the holders of the
+   * keys in the file signed these totals. It does not show whose keys they are: anyone can
+   * make keys and put a firm's name on them, so follow it with confirm().
    *
    * :return: {ok, reason} or {ok, owed, cleared, firms, settledAt, round}.
    */
@@ -35,5 +37,32 @@ export class Receipt {
     } catch {
       return bad("This receipt has been changed or is damaged.");
     }
+  }
+
+  /**
+   * Compare the keys in a receipt with the ones each firm publishes on its own site.
+   *
+   * :param receipt: A receipt that check() accepted.
+   * :param firms: The firms with a site of their own, as {id, name}.
+   * :param visitor: The id of the firm played by a visitor. It has no site to ask.
+   * :param readCard: (firm) => its published keys. Throws when the site does not answer.
+   * :return: {ok, reason} or {ok, confirmed}: how many firms' keys their sites confirm.
+   */
+  static async confirm(receipt, firms, visitor, readCard) {
+    const others = receipt.firms.filter((entry) => entry.id !== visitor);
+    const known = others.map((entry) => firms.find((firm) => firm.id === entry.id));
+    if (!others.length || known.includes(undefined)) {
+      return { ok: false, reason: "The signatures match, but this file names a firm with no site to confirm its key." };
+    }
+    const problems = await Promise.all(others.map(async (entry, index) => {
+      try {
+        const card = await readCard(known[index]);
+        return card.seal === entry.card.seal && card.sign === entry.card.sign ? null : `Not genuine. The key given for ${known[index].name} is not the one on its own site.`;
+      } catch {
+        return `Not confirmed. ${known[index].name}'s site did not answer, so its key could not be checked.`;
+      }
+    }));
+    const reason = problems.find((problem) => problem?.startsWith("Not genuine")) || problems.find(Boolean);
+    return reason ? { ok: false, reason: reason } : { ok: true, confirmed: others.length };
   }
 }
