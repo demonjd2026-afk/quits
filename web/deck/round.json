@@ -1,0 +1,165 @@
+{
+ "owed": 182000000,
+ "cleared": 122000000,
+ "bound": 122000000,
+ "steps": 16,
+ "envelopes": 230,
+ "firms": [
+  {
+   "id": "asha",
+   "name": "Asha Garments",
+   "level": 0
+  },
+  {
+   "id": "tulsi",
+   "name": "Tulsi Knits",
+   "level": -1
+  },
+  {
+   "id": "kaveri",
+   "name": "Kaveri Yarns",
+   "level": -2
+  },
+  {
+   "id": "meher",
+   "name": "Meher Dyeworks",
+   "level": -2
+  },
+  {
+   "id": "bhairav",
+   "name": "Bhairav Buttons",
+   "level": -1
+  },
+  {
+   "id": "sarathi",
+   "name": "Sarathi Transport",
+   "level": -3
+  }
+ ],
+ "debts": [
+  {
+   "from": "asha",
+   "to": "tulsi",
+   "before": 42000000,
+   "after": 16500000
+  },
+  {
+   "from": "asha",
+   "to": "bhairav",
+   "before": 13000000,
+   "after": 5500000
+  },
+  {
+   "from": "tulsi",
+   "to": "kaveri",
+   "before": 38000000,
+   "after": 17500000
+  },
+  {
+   "from": "tulsi",
+   "to": "meher",
+   "before": 9000000,
+   "after": 4000000
+  },
+  {
+   "from": "kaveri",
+   "to": "asha",
+   "before": 17500000,
+   "after": 0
+  },
+  {
+   "from": "kaveri",
+   "to": "sarathi",
+   "before": 14000000,
+   "after": 11000000
+  },
+  {
+   "from": "meher",
+   "to": "asha",
+   "before": 6000000,
+   "after": 0
+  },
+  {
+   "from": "meher",
+   "to": "sarathi",
+   "before": 11000000,
+   "after": 0
+  },
+  {
+   "from": "bhairav",
+   "to": "meher",
+   "before": 12000000,
+   "after": 0
+  },
+  {
+   "from": "bhairav",
+   "to": "kaveri",
+   "before": 5500000,
+   "after": 5500000
+  },
+  {
+   "from": "sarathi",
+   "to": "asha",
+   "before": 9500000,
+   "after": 0
+  },
+  {
+   "from": "sarathi",
+   "to": "bhairav",
+   "before": 4500000,
+   "after": 0
+  }
+ ],
+ "loops": [
+  {
+   "names": [
+    "asha",
+    "tulsi",
+    "kaveri"
+   ],
+   "amount": 17500000
+  },
+  {
+   "names": [
+    "asha",
+    "tulsi",
+    "kaveri",
+    "sarathi"
+   ],
+   "amount": 3000000
+  },
+  {
+   "names": [
+    "asha",
+    "tulsi",
+    "meher"
+   ],
+   "amount": 5000000
+  },
+  {
+   "names": [
+    "asha",
+    "bhairav",
+    "meher"
+   ],
+   "amount": 1000000
+  },
+  {
+   "names": [
+    "asha",
+    "bhairav",
+    "meher",
+    "sarathi"
+   ],
+   "amount": 6500000
+  },
+  {
+   "names": [
+    "meher",
+    "sarathi",
+    "bhairav"
+   ],
+   "amount": 4500000
+  }
+ ]
+}

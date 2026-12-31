@@ -173,7 +173,7 @@ function Thread({ thread, places, widest, twist, lit, dim, size: spool, at }) {
     tip.current.position.copy(to).addScaledVector(side, 0.08);
     tip.current.quaternion.setFromUnitVectors(UP, side);
     tip.current.scale.setScalar(0.62 + state.now * 6);
-    curve.getPoint(at, tag.current.position);
+    curve.getPoint(thread.at ?? at, tag.current.position);
   });
   const opacity = dim ? 0.16 : 1;
   return (
@@ -234,8 +234,9 @@ function Envelopes({ places, listen }) {
   );
 }
 
-function Rig({ sway, distance, height, look }) {
+function Rig({ sway, distance, height, look, shift }) {
   const { camera, size } = useThree();
+  const moved = useRef([0, 0]);
   const pointer = useRef([0, 0]);
   useEffect(() => {
     const move = (event) => { pointer.current = [event.clientX / window.innerWidth - 0.5, event.clientY / window.innerHeight - 0.5]; };
@@ -251,6 +252,12 @@ function Rig({ sway, distance, height, look }) {
     camera.position.y += (height * (far / distance) - y * sway * 0.6 - camera.position.y) * ease;
     camera.position.z += (far - camera.position.z) * ease;
     camera.lookAt(0, look, 0);
+    // The presentation slides the town aside to make room for words.
+    if (shift) {
+      const slide = still() ? 1 : 1 - Math.exp(-delta * 3.4);
+      moved.current = moved.current.map((value, index) => value + (shift[index] - value) * slide);
+      camera.setViewOffset(size.width, size.height, -moved.current[0] * size.width, -moved.current[1] * size.height, size.width, size.height);
+    }
   });
   return null;
 }
@@ -269,10 +276,11 @@ class Guard extends Component {
 
 /**
  * :param nodes: [{id, label, sub, level}] in ring order.
- * :param threads: [{from, to, amount, color, tag}].
+ * :param threads: [{from, to, amount, color, tag, at}]; at, from 0 to 1, moves the tag along the thread.
  * :param levels: True to drop each spool to its level.
+ * :param shift: [right, down] as shares of the stage, or nothing to stay in the middle.
  */
-export function Town({ nodes, threads, levels = false, known = () => true, active = null, focus = null, listen, radius = 3.1, distance = 9.2, height = 5, look = 0.4, sway = 1.6, shadow = "#2c4468", size = 1, label }) {
+export function Town({ nodes, threads, levels = false, known = () => true, active = null, focus = null, listen, radius = 3.1, distance = 9.2, height = 5, look = 0.4, sway = 1.6, shadow = "#2c4468", size = 1, shift, label }) {
   const [wrap, twist] = useMemo(() => [yarnTexture(), twistTexture()], []);
   const places = useRef(new Map());
   const [seen, setSeen] = useState(true);
@@ -332,6 +340,8 @@ export function Town({ nodes, threads, levels = false, known = () => true, activ
             <Lightformer intensity={1.1} color="#ffffff" position={[-6, 2, 2]} rotation={[0, Math.PI / 2, 0]} scale={[8, 3, 1]} />
             <Lightformer intensity={0.9} color="#b9c8ff" position={[6, 1, -2]} rotation={[0, -Math.PI / 2, 0]} scale={[8, 3, 1]} />
           </Environment>
+          {/* The first Html on a page mounts empty, so this blank one goes first and no name is lost. */}
+          <Html style={{ display: "none" }} />
           {nodes.map((node, index) => (
             <Spool key={node.id} node={node} dye={DYES[index % DYES.length]} known={known(node.id)} label={node.label} sub={node.sub} places={places} active={active === node.id} wrap={wrap} size={spool} aside={levels ? sides.get(node.id) : 0} />
           ))}
@@ -340,7 +350,7 @@ export function Town({ nodes, threads, levels = false, known = () => true, activ
           ))}
           {listen ? <Envelopes places={places} listen={listen} /> : null}
           {levels ? null : <ContactShadows position={[0, -0.01, 0]} scale={16} blur={2.4} opacity={0.5} far={3} color={shadow} resolution={512} />}
-          <Rig sway={sway} distance={distance} height={levels ? 1.2 : height} look={levels ? 0.62 : look} />
+          <Rig sway={sway} distance={distance} height={levels ? 1.2 : height} look={levels ? 0.62 : look} shift={shift} />
         </Canvas>
       </Guard>
     </div>
