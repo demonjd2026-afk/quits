@@ -105,3 +105,14 @@ test("the endpoint refuses bad requests in plain words", async () => {
   const list = await ask(JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list" }));
   assert.equal(list.result.tools.length, 9);
 });
+
+test("with one of the visitor's invoices held back, the result still matches an exact solver", async () => {
+  const book = structuredClone(ASHA_BOOK);
+  book.find((line) => line.ref === "BB-064").hold = true;
+  const { courier } = await round(book);
+  const result = await courier.run();
+  const index = TOWN.map((firm) => firm.id);
+  const debts = truth().filter((debt) => !(debt.from === index.indexOf("asha") && debt.to === index.indexOf("bhairav")));
+  assert.equal(result.cleared, exactCleared(6, debts));
+  assert.equal(result.proved, true);
+});

@@ -243,6 +243,20 @@ export class Desk {
     return `₹${(amount / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
   }
 
+  /** The visitor's result in plain sentences, so a model repeats them and works out nothing. */
+  static sentences(partners, settled) {
+    const line = (who, before, after) => {
+      if (before === after) {
+        return `${who} ${Desk.money(before)}, and this round does not change it.`;
+      }
+      return settled ? `${who} ${Desk.money(after)}. It was ${Desk.money(before)} before the round.` : `${who} ${Desk.money(before)} now. Once signed, it drops to ${Desk.money(after)}.`;
+    };
+    return partners.flatMap((partner) => [
+      ...(partner.owe ? [line(`You owe ${nameOf(partner.id)}`, partner.owe, partner.oweAfter)] : []),
+      ...(partner.owed ? [line(`${nameOf(partner.id)} owes you`, partner.owed, partner.owedAfter)] : []),
+    ]);
+  }
+
   describeInside() {
     const { inside } = this.state;
     return {
@@ -262,13 +276,14 @@ export class Desk {
     const view = { ok: phase !== "failed", mode: mode === "town" ? "six demo firms" : "the visitor's own list", phase: phase };
     if (mode === "town") {
       view.visitorPlays = ME.name;
+      view.bookNote = phase === "ready" ? "These are the amounts before signing. See visitorPartners for what the round changes." : "These are the current amounts.";
       view.book = book.map((line) => ({ invoice: line.ref, what: line.what, line: `${nameOf(line.from)} owes ${nameOf(line.to)} ${Desk.money(line.amount)}`, heldBack: Boolean(line.hold) }));
     }
     if (result) {
       view.result = { totalOwed: Desk.money(result.owed), cancels: Desk.money(result.cleared), mostPossible: Desk.money(result.bound), proved: result.proved, cashMoved: "₹0", steps: result.steps, sealedEnvelopes: result.envelopes };
     }
     if (mine) {
-      view.visitorAfter = mine.partners.map((partner) => ({ firm: nameOf(partner.id), youOwe: `${Desk.money(partner.owe)} to ${Desk.money(partner.oweAfter)}`, owedToYou: `${Desk.money(partner.owed)} to ${Desk.money(partner.owedAfter)}` }));
+      view.visitorPartners = Desk.sentences(mine.partners, phase === "settled");
     }
     if (this.state.inside) {
       Object.assign(view, this.describeInside());

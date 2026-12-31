@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { registerActions as bridge } from "../site/bridge/bridge-actions.js";
 import { Debts } from "../site/core/debts.js";
-import { desk } from "../site/js/desk.js";
+import { desk, Desk } from "../site/js/desk.js";
 import { registerActions } from "../site/site-actions.js";
 
 const collect = (register) => {
@@ -54,4 +54,14 @@ test("a visitor's own list, on the page and through the bridge", async () => {
   assert.deepEqual([shared.totalOwed, shared.cancels, shared.mostPossible, shared.proved], [2250, 1950, 1950, true]);
   assert.deepEqual(shared.stillOwed, ["Ravi owes Meena 250", "Meena owes Joseph 50"]);
   desk.reset();
+});
+
+test("the page itself words each change, so a model has nothing to work out", () => {
+  const partners = [{ id: "tulsi", owe: 42000000, oweAfter: 9000000, owed: 0, owedAfter: 0 }, { id: "kaveri", owe: 0, oweAfter: 0, owed: 17500000, owedAfter: 0 }, { id: "meher", owe: 0, oweAfter: 0, owed: 500, owedAfter: 500 }];
+  assert.deepEqual(Desk.sentences(partners, false), [
+    "You owe Tulsi Knits ₹4,20,000 now. Once signed, it drops to ₹90,000.",
+    "Kaveri Yarns owes you ₹1,75,000 now. Once signed, it drops to ₹0.",
+    "Meher Dyeworks owes you ₹5, and this round does not change it.",
+  ]);
+  assert.equal(Desk.sentences(partners, true)[1], "Kaveri Yarns owes you ₹0. It was ₹1,75,000 before the round.");
 });

@@ -62,7 +62,11 @@ function Spool({ node, dye, known, label, sub, places, active, wrap, size, aside
   const yarn = useRef();
   const color = useMemo(() => new THREE.Color(), []);
   useFrame((_, delta) => {
+    // A firm that has just left the picture is still drawn for one more frame.
     const place = places.current.get(node.id);
+    if (!place) {
+      return;
+    }
     const ease = 1 - Math.exp(-delta * 3.4);
     place.now.lerp(place.goal, ease);
     group.current.position.copy(place.now);
@@ -98,7 +102,10 @@ function Spool({ node, dye, known, label, sub, places, active, wrap, size, aside
 function Follow({ id, places, drop, aside, children }) {
   const anchor = useRef();
   useFrame(() => {
-    const { now } = places.current.get(id);
+    const now = places.current.get(id)?.now;
+    if (!now) {
+      return;
+    }
     anchor.current.position.set(now.x + aside, aside ? now.y + 0.14 : now.y - drop, now.z + 0.35);
   });
   return <group ref={anchor}><Html center={!aside} zIndexRange={[8, 7]} style={{ pointerEvents: "none" }}>{children}</Html></group>;
