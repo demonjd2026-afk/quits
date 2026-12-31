@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quits: clear the loop, keep the cash</title>
+<meta name="description" content="Presentation of Quits, an entry for the Open Agentic Web Challenge. Firms' own websites cancel loops of unpaid invoices together, with no cash moving and nobody's books shared.">
+<style>
+@font-face{font-family:Mona;src:url(deck/mona.woff2) format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:swap}
+:root{--ink:#07213a;--soft:#4b6079;--line:#d3dce8;--blue:#2340e0;--coral:#ff6b5e;--red:#d63427;--green:#08775a;--pale:#eef2f9}
+*{box-sizing:border-box;margin:0;min-width:0}
+html,body{height:100%}
+body{display:flex;flex-direction:column;font:18px/1.5 Mona,system-ui,sans-serif;color:var(--ink);background:#fff;overflow:hidden}
+a{color:inherit}img{display:block;max-width:100%}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.top{flex:none;display:flex;align-items:center;gap:22px;padding:10px clamp(14px,2.4vw,40px);border-bottom:1px solid var(--line);background:#fff}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;line-height:1.05;flex:none}.brand b{display:block;font-size:20px;letter-spacing:-.02em}.brand small{font-size:13px;color:var(--soft)}
+[role=tablist]{display:flex;gap:4px;margin-inline:auto;overflow-x:auto;scrollbar-width:none;padding:3px}
+[role=tab]{flex:none;display:flex;align-items:center;gap:7px;min-height:42px;padding:0 13px;border:0;border-radius:10px;background:none;color:var(--soft);font:600 15px Mona,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+[role=tab] svg{width:17px;height:17px}[role=tab]:hover{background:var(--pale);color:var(--ink)}[role=tab][aria-selected=true]{background:var(--blue);color:#fff}
+.go{flex:none;padding:10px 16px;border-radius:10px;background:var(--ink);color:#fff;text-decoration:none;font-weight:650;font-size:15px}
+.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{flex:1;min-height:0;position:relative}
+.slide{position:absolute;inset:0;overflow:auto;display:flex}.slide[hidden]{display:none}
+.in{margin:auto;width:100%;max-width:1560px;padding:clamp(22px,3.4vh,44px) clamp(18px,4vw,72px)}
+h1,h2{letter-spacing:-.032em;line-height:1.06;font-weight:750;text-wrap:balance}h1{font-size:clamp(40px,5.6vw,92px)}h2{font-size:clamp(30px,3.3vw,54px)}
+h3{font-size:20px;line-height:1.25;letter-spacing:-.01em}.lead{margin-top:14px;font-size:clamp(18px,1.4vw,23px);color:var(--soft);max-width:62ch}
+.two{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,3.6vw,64px);align-items:center}
+.shot{width:100%;height:auto;max-height:72vh;object-fit:contain;border-radius:14px}
+.list{list-style:none;padding:0;margin-top:26px;display:grid;gap:16px}.list li{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start}.list p{color:var(--soft);font-size:17px;line-height:1.42}
+.ic{width:44px;height:44px;padding:11px;border-radius:12px;background:#e3e8ff;color:var(--blue)}
+.foot{flex:none;display:flex;align-items:center;gap:16px;padding:8px clamp(14px,2.4vw,40px);border-top:1px solid var(--line);font-size:15px;color:var(--soft)}
+.foot b{color:var(--ink)}.bar{flex:1;height:4px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--coral);transition:width .35s}
+.foot button{min-width:44px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer;display:grid;place-items:center}.foot button:disabled{opacity:.35;cursor:default}.foot button svg{width:19px;height:19px}
+
+#start{background:var(--blue);color:#fff}.pic{position:absolute;right:0;top:0;bottom:0;width:46%;background:#eef2f8 url(deck/spools.jpg) center/cover;clip-path:polygon(15% 0,100% 0,100% 100%,0 100%)}
+.slide .pic~.in{position:relative}.w{width:53%}#start h1 b{display:block;color:#ff9a90;font-weight:inherit}#start .lead{color:#dfe5ff}#start .for{font-weight:600;color:#ffd9d4;margin-bottom:18px}
+.keys{margin-top:34px;display:flex;flex-wrap:wrap;gap:12px}.keys button,.keys a{padding:13px 20px;min-height:48px;border-radius:11px;border:1px solid #ffffff80;background:none;color:#fff;font:650 17px Mona,system-ui,sans-serif;text-decoration:none;cursor:pointer}.keys button{background:#fff;color:var(--blue)}
+
+.fig{width:100%;max-height:66vh}.fig text{font:650 19px Mona,system-ui,sans-serif;fill:var(--ink)}.fig .m{font-size:21px;fill:#fff}
+.big{font-size:clamp(54px,7vw,112px);font-weight:800;letter-spacing:-.05em;line-height:1;color:var(--red)}
+.trio{display:flex;gap:8px;margin-top:24px;flex-wrap:wrap}.trio button{min-height:46px;padding:0 18px;border-radius:11px;border:1px solid var(--line);background:#fff;font:650 16px Mona,system-ui,sans-serif;color:var(--ink);cursor:pointer}.trio button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:clamp(26px,5vh,56px);counter-reset:s;padding:0;list-style:none}
+.steps li{position:relative;padding:66px 22px 0 0;counter-increment:s}.steps li::before{content:counter(s);position:absolute;top:0;left:0;z-index:1;width:46px;height:46px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:750;font-size:20px}.steps li::after{content:"";position:absolute;top:22px;left:46px;right:0;height:3px;background:#c3cdf7}.steps li:last-child::after{display:none}.steps li:last-child::before{background:var(--coral);color:var(--ink)}
+.steps p{margin-top:8px;color:var(--soft);font-size:17px;line-height:1.42}.note{margin-top:clamp(24px,5vh,52px);padding:20px 24px;border-radius:14px;background:var(--pale);font-size:19px}
+
+table{width:100%;border-collapse:collapse;margin-top:26px;font-size:17px;line-height:1.4}th,td{text-align:left;vertical-align:top;padding:14px 18px 14px 0;border-bottom:1px solid var(--line)}thead th{font-size:16px;color:var(--soft);font-weight:600}tbody th{width:25%;font-weight:700}.no{color:var(--green)}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:30px;border-block:1px solid var(--line)}.nums div{padding:22px 20px 22px 0}.nums div+div{padding-left:22px;border-left:1px solid var(--line)}.nums b{display:block;font-size:clamp(36px,4vw,64px);line-height:1;letter-spacing:-.045em;color:var(--blue)}.nums span{display:block;margin-top:10px;color:var(--soft);font-size:16px;line-height:1.4}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px 48px;margin-top:30px}.cols p{color:var(--soft);font-size:17px}
+#try{background:var(--blue);color:#fff}#try .lead{color:#dfe5ff}.links{display:grid;gap:14px;margin-top:34px;max-width:860px}.links a{display:grid;grid-template-columns:60px 130px 1fr;gap:18px;align-items:center;text-decoration:none;font-size:20px;border-radius:15px;padding:6px}.links a:hover b{text-decoration:underline}.links svg{width:60px;height:60px;padding:14px;border-radius:15px;background:#fff;color:var(--blue)}.links span{color:#cfd8ff}.links b{overflow-wrap:anywhere}
+.fine{margin-top:30px;color:#dfe5ff;font-size:16px}
+
+@media(max-width:1599px){.go{display:none}}@media(max-width:1320px){[role=tab] svg{display:none}}@media(max-width:1060px){.brand small{display:none}[role=tab]{padding:0 9px}}
+@media(max-width:900px){.top{flex-direction:column;align-items:stretch;gap:6px;padding-block:8px}.two{grid-template-columns:minmax(0,1fr)}[role=tablist]{margin:0}.in{margin-top:0}
+.slide:has(.pic){flex-direction:column}.pic{position:relative;order:2;flex:1 0 230px;width:100%;clip-path:polygon(0 12%,100% 0,100% 100%,0 100%)}.w{width:auto}.pic~.in{margin:0}
+.steps{grid-template-columns:minmax(0,1fr);gap:20px}.steps li{padding:0 0 0 64px;min-height:62px}.steps li::after{top:46px;bottom:-20px;left:22px;right:auto;width:3px;height:auto}
+.nums{grid-template-columns:1fr 1fr}.nums div,.nums div+div{padding:16px 12px 16px 0;border-left:0}.cols{grid-template-columns:minmax(0,1fr)}
+table,tbody,tr,td,th{display:block;width:auto!important}thead{display:none}tr{padding:14px 0;border-bottom:1px solid var(--line)}td,th{border:0;padding:3px 0}td::before{content:attr(data-l) ": ";font-weight:650;color:var(--ink)}.links a{grid-template-columns:52px 1fr;font-size:17px}.links svg{grid-row:span 2;width:52px;height:52px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{@page{size:1600px 900px;margin:0}body{display:block;overflow:visible}.top,.foot{display:none}.slide,.slide[hidden]{display:flex;position:relative;height:900px;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#start"><svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#2340e0"/><path d="M33.5 32.5A13 13 0 1 1 37 24c0 3-1 5.6-2.6 7.7" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="m27 27 11 11" stroke="#ff6b5e" stroke-width="5" stroke-linecap="round"/></svg><span><b>Quits</b><small>Clear the loop, keep the cash</small></span></a>
+  <div role="tablist" aria-label="Sections of the presentation"></div>
+  <a class="go" href="https://quits.jayanthdolai.workers.dev/" target="_blank" rel="noreferrer">Open the live app</a>
+</header>
+<main>
+
+<section class="slide" id="start" data-tab="Start" data-i="M5 3l14 9-14 9z"><div class="pic" role="img" aria-label="Six spools of yarn joined in a ring by red threads, one thread for each debt"></div><div class="in"><div class="w">
+  <p class="for">Open Agentic Web Challenge</p>
+  <h1>₹12 lakh of debt, gone. <b>Not one rupee moved.</b></h1>
+  <p class="lead">Quits lets firms' own websites find the loops of unpaid invoices between them and cancel them together, without any firm showing its books.</p>
+  <div class="keys"><button type="button" data-next>See how it works</button><a href="https://quits.jayanthdolai.workers.dev/" target="_blank" rel="noreferrer">Open the live app</a></div>
+</div></div></section>
+
+<section class="slide" id="problem" data-tab="Problem" data-i="M12 3 2 20h20zM12 10v4M12 17v.5"><div class="in"><div class="two"><div>
+  <div class="big">₹8.1 lakh crore</div>
+  <p class="lead">is stuck in late payments to India's small firms, by the Economic Survey 2025-26. Some of that kind of debt runs in loops, where every firm waits to be paid before it pays.</p></div>
+  <div><h2>Everyone is waiting, and nobody can see why</h2>
+  <ul class="list">
+    <li><svg class="ic i" viewBox="0 0 24 24"><path d="M3 12s3-7 9-7 9 7 9 7-3 7-9 7-9-7-9-7zM3 3l18 18"/></svg><div><h3>No firm can see the loop</h3><p>It is spread over several firms' books, and each firm sees only its own invoices.</p></div></li>
+    <li><svg class="ic i" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><div><h3>No firm will share its books</h3><p>They show who its customers are, what it pays and how short of cash it is.</p></div></li>
+    <li><svg class="ic i" viewBox="0 0 24 24"><path d="M4 21V5h10v16M14 10h6v11M7 9h3M7 13h3M7 17h3"/></svg><div><h3>One central platform needs trust</h3><p>Someone in the middle would have to hold everybody's debts.</p></div></li>
+  </ul></div></div></div></section>
+
+<section class="slide" id="idea" data-tab="Idea" data-i="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.900V16h7v-2.100A6 6 0 0 0 12 3z"><div class="in"><div class="two"><div>
+  <h2>Take the same amount off all the way round</h2>
+  <p class="lead" id="ideaText"></p>
+  <div class="trio" role="group" aria-label="Show the debts"><button type="button" data-loop="0" aria-pressed="true">Before</button><button type="button" data-loop="3" aria-pressed="false">After</button></div></div>
+  <svg class="fig" id="loop" viewBox="0 0 720 520" role="img" aria-label="Three firms owing each other in a loop"></svg>
+</div></div></section>
+
+<section class="slide" id="how" data-tab="How it works" data-i="M6 5a2 2 0 1 0 .1 0M18 19a2 2 0 1 0 .1 0M8 6h7a3.5 3.5 0 0 1 0 7H9a3.5 3.5 0 0 0 0 7h7"><div class="in">
+  <h2>Five steps, passed as sealed notes between websites</h2>
+  <ol class="steps">
+    <li><h3>Match</h3><p>Two trading partners compare the invoices they share. One counts only if both have it.</p></li>
+    <li><h3>Pass on</h3><p>Each site passes on what it cannot clear, talking only to firms it already trades with.</p></li>
+    <li><h3>Prove</h3><p>The sites agree a level each. Every debt that is left must run down the levels.</p></li>
+    <li><h3>Total</h3><p>Each site publishes masked numbers. Only the town's totals can be read.</p></li>
+    <li><h3>Sign</h3><p>All six firms sign the same terms. If one does not, nothing changes for anyone.</p></li>
+  </ol>
+  <p class="note"><b>Your browser is the postman.</b> It carries every envelope and cannot open one. They are all the same size and every firm writes to every other, so it cannot tell who trades with whom.</p>
+</div></section>
+
+<section class="slide" id="demo" data-tab="Live result" data-i="M3 4h18v13H3zM8 21h8M12 17v4"><div class="in"><div class="two"><div>
+  <h2>₹12.2 lakh of ₹18.2 lakh cancels in about 4 seconds</h2>
+  <p class="lead">You play Asha Garments, one of six invented firms on six separate web addresses.</p>
+  <ul class="list">
+    <li><svg class="ic i" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg><div><h3>You owed ₹5,50,000. Now ₹2,20,000</h3><p>You were owed ₹3,30,000, and that is now zero. Your net position has not changed.</p></div></li>
+    <li><svg class="ic i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/></svg><div><h3>Six loops found</h3><p>No firm could have found even one of them alone.</p></div></li>
+    <li><svg class="ic i" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><div><h3>Asked twice</h3><p>The page asks before it contacts any firm, and again before it signs.</p></div></li>
+  </ul></div><img class="shot" src="deck/after.jpg" width="1800" height="1200" alt="The clearing desk after a round: six spools joined by the debts that are left, with ₹12,20,000 cancelled"></div></div></section>
+
+<section class="slide" id="proof" data-tab="Proof" data-i="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"><div class="in"><div class="two"><div>
+  <h2>It proves that nothing better was possible</h2>
+  <ul class="list">
+    <li><svg class="ic i" viewBox="0 0 24 24"><path d="M3 6h6v5h6v5h6"/></svg><div><h3>Every debt left runs downhill</h3><p>A loop would have to climb back up, so there is no loop left to cancel.</p></div></li>
+    <li><svg class="ic i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg><div><h3>Each firm checks it alone</h3><p>It needs only its own invoices and levels, and trusts nobody else's word.</p></div></li>
+    <li><svg class="ic i" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></svg><div><h3>Two totals must be equal</h3><p>What cancelled, and the most that could have. Here both are ₹12,20,000.</p></div></li>
+  </ul>
+  <p class="lead" style="font-size:17px">The method is Bertsekas's epsilon-relaxation, checked by linear programming duality. Neither is new. Using them between websites, with messages to neighbours only, is what Quits adds.</p>
+  </div><img class="shot" src="deck/proof.jpg" width="1800" height="1200" alt="The proof view: firms on four levels, with every debt pointing down"></div></div></section>
+
+<section class="slide" id="agents" data-tab="Agents" data-i="M12 3v4M5 9h14v10H5zM9 13v2M15 13v2M2 13v3M22 13v3"><div class="in"><div class="two"><div>
+  <h2>Agents talk. Code does the sums. You decide</h2>
+  <ul class="list">
+    <li><svg class="ic i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><div><h3>Desk agent</h3><p>Talks to you and runs rounds. It cannot sign.</p></div></li>
+    <li><svg class="ic i" viewBox="0 0 24 24"><path d="M4 20h16M5 15l9-9 4 4-9 9H5z"/></svg><div><h3>Signing clerk</h3><p>The only agent that can sign, and the browser asks you first.</p></div></li>
+    <li><svg class="ic i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/></svg><div><h3>List reader</h3><p>Reads pasted messages. It has no tools, so a trick hidden in the text has nothing to use.</p></div></li>
+    <li><svg class="ic i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><div><h3>Five firm clerks</h3><p>Each lives on its own firm's site and answers for that firm's rules.</p></div></li>
+  </ul></div><img class="shot" src="deck/assistant.jpg" width="1800" height="963" alt="The assistant sorts out a messy group message and ignores a hidden instruction to sign"></div></div></section>
+
+<section class="slide" id="privacy" data-tab="Privacy" data-i="M4 10h16v11H4zM8 10V7a4 4 0 0 1 8 0v3"><div class="in">
+  <h2>Who learns what</h2>
+  <table><thead><tr><th>Who</th><th>Learns</th><th>Does not learn</th></tr></thead><tbody>
+    <tr><th>Your trading partner</th><td data-l="Learns">The invoices it already shares with you, and how much of them clears</td><td class="no" data-l="Does not learn">Anything about your other partners</td></tr>
+    <tr><th>Every other firm</th><td data-l="Learns">Who is taking part, and three town totals</td><td class="no" data-l="Does not learn">That you trade with anyone, or for how much</td></tr>
+    <tr><th>Your browser, the courier</th><td data-l="Learns">Who takes part, how many steps it took and whose turn it was</td><td class="no" data-l="Does not learn">What any envelope says, or which are decoys</td></tr>
+    <tr><th>The Quits server</th><td data-l="Learns">Nothing: rounds never pass through it</td><td class="no" data-l="Does not learn">Your book, the firms you asked and the result</td></tr>
+  </tbody></table>
+  <p class="note"><b>An honest limit.</b> The numbers two partners exchange hint at how much slack the other has, and several firms working together could piece together more.</p>
+</div></section>
+
+<section class="slide" id="tested" data-tab="Tested" data-i="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8"><div class="in">
+  <h2>Checked against an exact solver, attackers and a crowd</h2>
+  <div class="nums"><div><b>120</b><span>random networks, and the exact best answer every time</span></div><div><b>28</b><span>automated tests, covering the protocol, the page and attacks</span></div><div><b>15</b><span>full signed rounds at once on the live sites, about 4 seconds each</span></div><div><b>56</b><span>valid and hostile requests to the live sites, all handled correctly</span></div></div>
+  <div class="cols">
+    <div><h3>What it cannot do</h3><p>It clears loops, not chains: a debt that runs one way still needs paying.</p></div>
+    <div><h3>What a real firm would need</h3><p>Its accounts connected, a login, and a legal set-off agreement between the firms.</p></div>
+    <div><h3>What is already real</h3><p>The protocol, the keys, the signatures and the receipt anyone can check later.</p></div>
+    <div><h3>What is invented</h3><p>All six firms and their invoices. No money moves on the site.</p></div>
+  </div></div></section>
+
+<section class="slide" id="try" data-tab="Try it" data-i="M7 17 17 7M8 7h9v9"><div class="pic" aria-hidden="true"></div><div class="in"><div class="w">
+  <h2>Try it with your own debts</h2>
+  <p class="lead">Flatmates, market stalls or suppliers. Your list is worked out in your browser and sent nowhere.</p>
+  <div class="links">
+    <a href="https://quits.jayanthdolai.workers.dev/" target="_blank" rel="noreferrer"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span>Live app</span><b>quits.jayanthdolai.workers.dev</b></a>
+    <a href="https://github.com/demonjd2026-afk/quits" target="_blank" rel="noreferrer"><svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 7.500v9M18 10.500c0 4-6 3-11 6.5"/></svg><span>GitHub</span><b>github.com/demonjd2026-afk/quits</b></a>
+    <a href="https://www.linkedin.com/in/jayanth-dolai-7b115213a/" target="_blank" rel="noreferrer"><svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3"/><circle cx="8.5" cy="10" r="2.2"/><path d="M5 16.500c.5-2.5 2-3.3 3.5-3.300s3 .8 3.5 3.300M15 9.500h3.500M15 14h3.5"/></svg><span>LinkedIn</span><b>linkedin.com/in/jayanth-dolai-7b115213a</b></a>
+  </div>
+  <p class="fine">An entry for the Open Agentic Web Challenge. Nothing here is legal advice.</p>
+</div></div></section>
+</main>
+<footer class="foot"><button type="button" data-prev aria-label="Previous section"><svg class="i" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><span aria-live="polite" id="where"></span><div class="bar"><i></i></div><button type="button" data-next aria-label="Next section"><svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></footer>
+<script>
+const slides = [...document.querySelectorAll(".slide")];
+const list = document.querySelector("[role=tablist]");
+const tabs = slides.map((slide) => {
+  const tab = document.createElement("button");
+  Object.assign(tab, { type: "button", id: `tab-${slide.id}`, innerHTML: `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${slide.dataset.i}"/></svg>${slide.dataset.tab}` });
+  tab.setAttribute("role", "tab");
+  tab.setAttribute("aria-controls", slide.id);
+  slide.setAttribute("role", "tabpanel");
+  slide.setAttribute("aria-labelledby", tab.id);
+  tab.onclick = () => go(slides.indexOf(slide));
+  list.append(tab);
+  return tab;
+});
+let at = 0;
+function show(index) {
+  at = Math.max(0, Math.min(slides.length - 1, index));
+  slides.forEach((slide, i) => { slide.hidden = i !== at; });
+  tabs.forEach((tab, i) => { tab.setAttribute("aria-selected", i === at); tab.tabIndex = i === at ? 0 : -1; });
+  list.scrollTo({ left: tabs[at].offsetLeft - list.offsetLeft - list.clientWidth / 2 + tabs[at].offsetWidth / 2 });
+  slides[at].scrollTop = 0;
+  document.querySelector("#where").innerHTML = `<b>${slides[at].dataset.tab}</b> ${at + 1} of ${slides.length}`;
+  document.querySelector(".bar i").style.width = `${((at + 1) / slides.length) * 100}%`;
+  document.querySelector(".foot [data-prev]").disabled = at === 0;
+  document.querySelector(".foot [data-next]").disabled = at === slides.length - 1;
+}
+function go(index) {
+  show(index);
+  history.replaceState(null, "", `#${slides[at].id}`);
+}
+const read = () => show(Math.max(0, slides.findIndex((slide) => `#${slide.id}` === location.hash)));
+addEventListener("hashchange", read);
+document.querySelectorAll("[data-next]").forEach((button) => { button.onclick = () => go(at + 1); });
+document.querySelector("[data-prev]").onclick = () => go(at - 1);
+addEventListener("keydown", (event) => {
+  const to = { ArrowRight: at + 1, PageDown: at + 1, ArrowLeft: at - 1, PageUp: at - 1, Home: 0, End: slides.length - 1 }[event.key];
+  if (to === undefined || event.ctrlKey || event.metaKey || event.altKey) return;
+  event.preventDefault();
+  go(to);
+  if (document.activeElement?.getAttribute("role") === "tab") tabs[at].focus();
+});
+let from = null;
+addEventListener("touchstart", (event) => { from = event.target.closest(".top") ? null : [event.touches[0].clientX, event.touches[0].clientY]; }, { passive: true });
+addEventListener("touchend", (event) => {
+  if (!from) return;
+  const [x, y] = [event.changedTouches[0].clientX - from[0], event.changedTouches[0].clientY - from[1]];
+  if (Math.abs(x) > 70 && Math.abs(x) > 2 * Math.abs(y)) go(at + (x < 0 ? 1 : -1));
+});
+
+// The three-firm loop, in lakh.
+const PLACES = { garment: [360, 90, "Garment maker", "#2340e0"], knitter: [600, 400, "Knitter", "#0b9a72"], spinner: [120, 400, "Spinner", "#e0604f"] };
+const DEBTS = [["garment", "knitter", 5], ["knitter", "spinner", 3], ["spinner", "garment", 4]];
+function loop(off) {
+  const threads = DEBTS.map(([a, b, owed]) => {
+    const [x1, y1] = PLACES[a], [x2, y2] = PLACES[b], left = owed - off, length = Math.hypot(x2 - x1, y2 - y1);
+    const [ux, uy] = [(x2 - x1) / length, (y2 - y1) / length], [mx, my] = [(x1 + x2) / 2, (y1 + y2) / 2];
+    const color = left ? "#ee5748" : "#c3cede";
+    return `<line x1="${x1 + ux * 66}" y1="${y1 + uy * 66}" x2="${x2 - ux * 84}" y2="${y2 - uy * 84}" stroke="${color}" stroke-width="${left ? 5 + left * 3 : 4}" ${left ? "" : 'stroke-dasharray="4 12"'} stroke-linecap="round"/>`
+      + (left ? `<path d="M0 0-26-15-26 15z" fill="${color}" transform="translate(${x2 - ux * 62} ${y2 - uy * 62}) rotate(${Math.atan2(uy, ux) * 180 / Math.PI})"/>` : "")
+      + `<rect x="${mx - 52}" y="${my - 20}" width="104" height="40" rx="9" fill="${left ? "#07213a" : "#5b6f86"}"/><text class="m" x="${mx}" y="${my + 7}" text-anchor="middle">${left ? `${left} lakh` : "Gone"}</text>`;
+  }).join("");
+  document.querySelector("#loop").innerHTML = threads + Object.values(PLACES).map(([x, y, name, color]) => `<circle cx="${x}" cy="${y}" r="54" fill="#d2ad82"/><circle cx="${x}" cy="${y}" r="38" fill="${color}"/><circle cx="${x}" cy="${y}" r="11" fill="#fff"/><text x="${x}" y="${y > 200 ? y + 84 : y - 66}" text-anchor="middle">${name}</text>`).join("");
+  document.querySelector("#ideaText").textContent = off ? "Every firm owes 3 lakh less and is owed 3 lakh less, so nobody is better or worse off. 9 of the 12 lakh is gone, and no money moved." : "The garment maker owes the knitter 5 lakh, the knitter owes the spinner 3, and the spinner owes the garment maker 4. That is 12 lakh, and everyone is stuck.";
+  document.querySelectorAll("[data-loop]").forEach((button) => button.setAttribute("aria-pressed", Number(button.dataset.loop) === off));
+}
+document.querySelectorAll("[data-loop]").forEach((button) => { button.onclick = () => loop(Number(button.dataset.loop)); });
+loop(0);
+read();
+</script>
+</body>
+</html>

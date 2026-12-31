@@ -2,10 +2,12 @@
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-2340e0.svg)](LICENSE)
 [![Open Agentic Web: MVP Profile 0.3](https://img.shields.io/badge/open%20agentic%20web-MVP%20profile%200.3-0b9a72.svg)](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md)
-[![Tests: 26](https://img.shields.io/badge/tests-26-07213a.svg)](tests)
+[![Tests: 28](https://img.shields.io/badge/tests-28-07213a.svg)](tests)
 
 **Clear the loop, keep the cash.** An entry for the
 [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/).
+
+[Live app](https://quits.jayanthdolai.workers.dev/) | [Presentation](https://demonjd2026-afk.github.io/quits/)
 
 Small firms often owe each other money in loops: A owes B, B owes C, C owes A. Taking the
 same amount off all three costs nobody anything and needs no cash. No single firm can see

@@ -262,7 +262,7 @@ export class Desk {
   describeInside() {
     const { inside } = this.state;
     return {
-      loopsCancelled: inside.loops.map((loop) => `${[...loop.names, loop.names[0]].map(nameOf).join(" > ")}: ${Desk.money(loop.amount)}`),
+      loopsCancelled: inside.loops.map((loop) => `${[...loop.names, loop.names[0]].map(nameOf).join(" > ")}: ${Desk.money(loop.amount)} comes off each of its ${loop.names.length} debts, so ${Desk.money(loop.amount * loop.names.length)} cancels in this loop`),
       stillOwed: inside.debts.filter((debt) => debt.after > 0).map((debt) => `${nameOf(debt.from)} owes ${nameOf(debt.to)} ${Desk.money(debt.after)}`),
       // An invoice one firm holds back looks unmatched to the other: say it once.
       keptOut: inside.firms.flatMap((firm) => [
