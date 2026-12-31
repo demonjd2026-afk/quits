@@ -1,11 +1,12 @@
 import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform } from "motion/react";
 import Lenis from "lenis";
-import { Activity, ArrowDown, ArrowUpRight, Banknote, BookOpenText, Check, CircleSlash2, Download, Eye, EyeOff, FileJson, FileSignature, Globe, Layers3, ListPlus, LoaderCircle, LockKeyhole, Mail, MessageCircle, Moon, Network, Play, RotateCcw, Route, Scale, Server, ShieldCheck, Spool, Sun, TriangleAlert, Trophy, Upload, UserRound, X } from "lucide-react";
+import { Activity, ArrowDown, ArrowRight, ArrowUpRight, Banknote, BookOpenText, Check, CircleSlash2, Download, Eye, EyeOff, FileJson, FileSignature, Globe, Handshake, Layers3, ListPlus, LoaderCircle, LockKeyhole, Mail, MessageCircle, MessagesSquare, Moon, Network, Play, RefreshCw, RotateCcw, Route, Scale, Server, ShieldCheck, Spool, Sun, TriangleAlert, Trophy, Upload, UserRound, Users, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Receipt } from "@site/core/receipt.js";
+import { Debts } from "@site/core/debts.js";
 import { desk, Desk } from "@site/js/desk.js";
 import { FIRMS, ME, nameOf } from "@site/js/town.js";
-import { Town } from "./scene.jsx";
+import { DYES, Town } from "./scene.jsx";
 
 const money = Desk.money;
 const useDesk = () => useSyncExternalStore(desk.subscribe, desk.getState);
@@ -299,23 +300,62 @@ function Consent({ kind, onClose }) {
   );
 }
 
+const DYE = Object.fromEntries([ME, ...FIRMS].map((firm, index) => [firm.id, DYES[index]]));
+
+/** A firm's name with its yarn colour, the same colour as its spool. */
+function Firm({ id, names, short = false }) {
+  const color = DYE[id] || DYES[Math.max(0, names?.indexOf(id) ?? 0) % DYES.length];
+  return <span className="firm"><i style={{ background: color }} />{short ? nameOf(id).split(" ")[0] : nameOf(id)}</span>;
+}
+
+function Card({ icon: Icon, title, note, tone = "", children }) {
+  return (
+    <section className={`card ${tone}`}>
+      {title ? <header><span className="card-icon"><Icon size={16} aria-hidden="true" /></span><h4>{title}</h4>{note ? <em>{note}</em> : null}</header> : null}
+      {children}
+    </section>
+  );
+}
+
+/** How much of the town's debt cancels, as a ring. */
+function Ring({ share }) {
+  const reach = 2 * Math.PI * 34;
+  return (
+    <svg className="ring" viewBox="0 0 80 80" width="92" height="92" role="img" aria-label={`${Math.round(share * 100)} percent cancels`}>
+      <circle cx="40" cy="40" r="34" fill="none" stroke="rgb(255 255 255 / .2)" strokeWidth="8" />
+      <motion.circle cx="40" cy="40" r="34" fill="none" stroke="#ff8579" strokeWidth="8" strokeLinecap="round" transform="rotate(-90 40 40)" strokeDasharray={reach} initial={{ strokeDashoffset: reach }} animate={{ strokeDashoffset: reach * (1 - share) }} transition={{ duration: 1.1, ease: [0.2, 0.8, 0.2, 1] }} />
+      <text x="40" y="45.500" textAnchor="middle" fill="#fff" fontSize="16" fontWeight="700">{Math.round(share * 100)}%</text>
+    </svg>
+  );
+}
+
+const STAGES = [["Match", (progress) => progress.steps === 0 && progress.sweeps === 0], ["Pass on", (progress) => progress.steps > 0 && progress.sweeps === 0], ["Prove", (progress) => progress.sweeps > 0]];
+
 function RoundPanel({ ask, look, looking }) {
-  const { phase, mode, progress, result, error, unknown, inside, receipt } = useDesk();
+  const { phase, mode, progress, result, error, unknown, inside, receipt, book, log } = useDesk();
   if (["running", "settling"].includes(phase)) {
+    const now = phase === "settling" ? 3 : STAGES.findIndex(([, test]) => test(progress || { steps: 0, sweeps: 0 }));
     return (
       <div className="panel-body">
-        <h3><LoaderCircle className="spin" size={26} aria-hidden="true" />{phase === "settling" ? "Collecting signatures" : "The round is running"}</h3>
-        <p role="status">{progress?.stage || "Starting"}</p>
-        <dl className="counts"><div><dt>Steps taken</dt><dd>{progress?.steps || 0}</dd></div><div><dt>Sealed envelopes</dt><dd>{progress?.envelopes || 0}</dd></div><div><dt>Notes your browser could read</dt><dd>0</dd></div></dl>
+        <Card tone="is-hero">
+          <h3><LoaderCircle className="spin" size={20} aria-hidden="true" />{phase === "settling" ? "Collecting signatures" : "The round is running"}</h3>
+          <p role="status">{progress?.stage || "Starting"}</p>
+          <ol className="stages">{[...STAGES.map(([name]) => name), "Sign"].map((name, index) => <li key={name} className={index < now ? "is-done" : index === now ? "is-now" : ""}><i />{name}</li>)}</ol>
+        </Card>
+        <dl className="stats">
+          <div><dt>Steps taken</dt><dd>{progress?.steps || 0}</dd></div>
+          <div><dt>Sealed envelopes</dt><dd>{progress?.envelopes || 0}</dd></div>
+          <div><dt>Your browser could read</dt><dd>0</dd></div>
+        </dl>
+        {mode === "town" ? <Card icon={Activity} title="Live" note="As it happens"><Feed log={log.slice(-9)} /></Card> : null}
       </div>
     );
   }
   if (phase === "failed") {
     return (
       <div className="panel-body">
-        <h3><TriangleAlert size={26} aria-hidden="true" />{unknown ? "The outcome is not known" : "The round stopped"}</h3>
-        <p role="alert">{error}</p>
-        {unknown ? null : <Pull className="is-gold" onClick={() => (mode === "town" ? ask("run") : desk.loadList(desk.getState().list.text))}><RotateCcw size={18} aria-hidden="true" />Try again</Pull>}
+        <Card icon={TriangleAlert} title={unknown ? "The outcome is not known" : "The round stopped"} tone="is-alert"><p role="alert">{error}</p></Card>
+        {unknown ? null : <Pull className="is-gold" onClick={() => (mode === "town" ? ask("run") : desk.loadList(desk.getState().list.text))}><RotateCcw size={16} aria-hidden="true" />Try again</Pull>}
       </div>
     );
   }
@@ -323,26 +363,46 @@ function RoundPanel({ ask, look, looking }) {
     const none = result.cleared === 0;
     return (
       <div className="panel-body">
-        <p className="big" role="status"><Money value={result.cleared} /></p>
-        <h3>{none ? "No loop to cancel here" : phase === "settled" ? "is gone from the town's books" : "of debt cancels, with no cash"}</h3>
-        <p>{none ? "These debts already run one way, so only payment can clear them. Letting in a held invoice may close a loop." : `Out of ${money(result.owed)} owed. The proof says no other way of cancelling could do better.`}</p>
+        <Card tone="is-hero">
+          <div className="result">
+            <div>
+              <p className="big" role="status"><Money value={result.cleared} /></p>
+              <h3>{none ? "No loop to cancel here" : phase === "settled" ? "is gone from the books" : "of debt cancels, with no cash"}</h3>
+            </div>
+            <Ring share={result.owed ? result.cleared / result.owed : 0} />
+          </div>
+          <p>{none ? "These debts already run one way, so only payment can clear them. Letting in a held invoice may close a loop." : `Out of ${money(result.owed)} owed. The proof says no other way of cancelling could do better.`}</p>
+          {phase === "settled" ? <p className="seal"><Check size={16} aria-hidden="true" />Signed by all {receipt.firms} firms. Your net position is unchanged.</p> : null}
+        </Card>
         <div className="panel-actions">
-          {phase === "ready" && mode === "town" && !none ? <Pull className="is-gold" onClick={() => ask("sign")}><FileSignature size={18} aria-hidden="true" />Review and sign</Pull> : null}
-          {phase === "settled" ? <p className="signed"><Check size={20} aria-hidden="true" />Signed by all {receipt.firms} firms. Your net position is unchanged.</p> : null}
-          {phase === "settled" ? <Pull className="is-gold" onClick={() => saveReceipt(receipt.file)}><Download size={18} aria-hidden="true" />Download the receipt</Pull> : null}
-          {mode === "town" && !inside ? <Pull className="is-ghost" onClick={look} disabled={looking}><Eye size={18} aria-hidden="true" />{looking ? "Asking the firms" : "Look inside all six"}</Pull> : null}
-          {phase === "settled" || mode === "list" ? <Pull className="is-ghost" onClick={() => desk.reset()}><RotateCcw size={18} aria-hidden="true" />Back to the start</Pull> : null}
+          {phase === "ready" && mode === "town" && !none ? <Pull className="is-gold" onClick={() => ask("sign")}><FileSignature size={16} aria-hidden="true" />Review and sign</Pull> : null}
+          {phase === "settled" ? <Pull className="is-gold" onClick={() => saveReceipt(receipt.file)}><Download size={16} aria-hidden="true" />Download the receipt</Pull> : null}
+          {mode === "town" && !inside ? <Pull className="is-ghost" onClick={look} disabled={looking}><Eye size={16} aria-hidden="true" />{looking ? "Asking the firms" : "Look inside all six"}</Pull> : null}
+          {phase === "settled" || mode === "list" ? <Pull className="is-ghost" onClick={() => desk.reset()}><RotateCcw size={16} aria-hidden="true" />Back to the start</Pull> : null}
         </div>
         {inside ? <Loops /> : mode === "town" ? <p className="fine">Looking inside works only because these firms are invented. Real firms would never show you their books.</p> : null}
       </div>
     );
   }
+  const partners = (test) => [...new Set(book.filter(test).map((line) => (line.from === ME.id ? line.to : line.from)))];
   return (
     <div className="panel-body">
-      <h3>You run Asha Garments</h3>
-      <p>You owe two firms and three owe you. That is all you can see: the grey spools are firms whose books are closed to you. Ask their websites to look for loops.</p>
-      <Pull className="is-gold" onClick={() => ask("run")}><Play size={18} aria-hidden="true" />Run a clearing round</Pull>
-      <p className="fine">Six invented firms, each on its own website with its own keys and books.</p>
+      <Card tone="is-hero">
+        <h3>You run Asha Garments</h3>
+        <p>Your own invoices are all you can see. The grey spools are firms whose books are closed to you.</p>
+        <Pull className="is-gold" onClick={() => ask("run")}><Play size={16} aria-hidden="true" />Run a clearing round</Pull>
+      </Card>
+      <div className="pair">
+        <Card icon={ArrowUpRight} title="You owe" tone="is-owe"><div className="firms">{partners((line) => line.from === ME.id).map((id) => <Firm key={id} id={id} />)}</div></Card>
+        <Card icon={ArrowDown} title="Owe you" tone="is-owed"><div className="firms">{partners((line) => line.to === ME.id).map((id) => <Firm key={id} id={id} />)}</div></Card>
+      </div>
+      <Card icon={Route} title="What happens next">
+        <ol className="next">
+          <li><b>You agree</b>Your browser names the five sites before it contacts them.</li>
+          <li><b>They look for loops</b>The sites pass sealed envelopes until nothing more can cancel.</li>
+          <li><b>You review and sign</b>Nothing changes unless all six firms sign.</li>
+        </ol>
+      </Card>
     </div>
   );
 }
@@ -355,6 +415,10 @@ function saveReceipt(file) {
 }
 
 const clock = (at) => new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+function Feed({ log }) {
+  return <ol className="feed">{[...log].reverse().map((entry) => <li key={entry.id} className={`is-${entry.kind}`}><span>{entry.text}</span><time>{clock(entry.at)}</time></li>)}</ol>;
+}
 
 function LivePanel() {
   const { sites, log } = useDesk();
@@ -373,58 +437,80 @@ function LivePanel() {
     }
     setChecked(await Receipt.check(value));
   };
+  const up = FIRMS.filter((firm) => sites[firm.id]?.online).length;
+  const slowest = Math.max(1, ...FIRMS.map((firm) => sites[firm.id]?.ms || 0));
   return (
     <div className="panel-body">
-      <h3>Firm sites</h3>
-      <ul className="sites">
-        {FIRMS.map((firm) => {
-          const site = sites[firm.id];
-          return <li key={firm.id} className={site ? (site.online ? "is-up" : "is-down") : ""}><Server size={18} aria-hidden="true" /><div><b>{firm.name}</b><span>{site?.online ? `Key ${site.key}` : new URL(firm.origin).host}</span></div><em>{site ? (site.online ? `${site.ms} ms` : "No answer") : "Not contacted"}</em></li>;
-        })}
-      </ul>
-      <h3>Activity</h3>
-      {log.length ? <ol className="feed">{[...log].reverse().map((entry) => <li key={entry.id} className={`is-${entry.kind}`}><time>{clock(entry.at)}</time><span>{entry.text}</span></li>)}</ol> : <p>Nothing yet. No firm is contacted until you agree to a round.</p>}
-      <h3>Check a receipt</h3>
-      <p>Anyone holding a receipt can check all its signatures here. The file stays in this tab.</p>
-      <label className="button is-ghost"><Upload size={18} aria-hidden="true" />Choose a receipt<input type="file" accept="application/json,.json" onChange={read} /></label>
-      {checked ? <p role="status" className={checked.ok ? "signed" : "problem"}>{checked.ok ? `Genuine. ${checked.firms} firms cleared ${money(checked.cleared)} of ${money(checked.owed)}.` : checked.reason}</p> : null}
+      <Card icon={Server} title="Firm sites" note={up ? `${up} of ${FIRMS.length} online` : "Not contacted yet"}>
+        <ul className="sites">
+          {FIRMS.map((firm) => {
+            const site = sites[firm.id];
+            return (
+              <li key={firm.id} className={site ? (site.online ? "is-up" : "is-down") : ""}>
+                <div><Firm id={firm.id} /><span>{site?.online ? `Key ${site.key}` : new URL(firm.origin).host}</span></div>
+                {site?.online ? <i className="speed" aria-hidden="true"><b style={{ width: `${(site.ms / slowest) * 100}%` }} /></i> : null}
+                <em>{site ? (site.online ? `${site.ms} ms` : "No answer") : "Idle"}</em>
+              </li>
+            );
+          })}
+        </ul>
+      </Card>
+      <Card icon={Activity} title="Activity" note={log.length ? `${log.length} events` : ""}>
+        {log.length ? <Feed log={log} /> : <p>Nothing yet. No firm is contacted until you agree to a round.</p>}
+      </Card>
+      <Card icon={ShieldCheck} title="Check a receipt">
+        <p>Anyone holding a receipt can check all its signatures here. The file stays in this tab.</p>
+        <label className="button is-ghost"><Upload size={16} aria-hidden="true" />Choose a receipt<input type="file" accept="application/json,.json" onChange={read} /></label>
+        {checked ? <p role="status" className={checked.ok ? "signed" : "problem"}>{checked.ok ? `Genuine. ${checked.firms} firms cleared ${money(checked.cleared)} of ${money(checked.owed)}.` : checked.reason}</p> : null}
+      </Card>
     </div>
   );
 }
 
 function Loops() {
   const { inside } = useDesk();
+  const names = inside.firms.map((firm) => firm.id);
   if (!inside.loops.length) {
     return null;
   }
   return (
-    <div className="loops">
-      <h4>The loops that cancelled</h4>
-      <ul>{inside.loops.map((loop, index) => <li key={index}><b>{money(loop.amount)}</b><span>{[...loop.names, loop.names[0]].map((id) => nameOf(id).split(" ")[0]).join(" owes ")}</span></li>)}</ul>
-    </div>
+    <Card icon={RefreshCw} title="Loops that cancelled" note={`${inside.loops.length}`}>
+      <ul className="loops">{inside.loops.map((loop, index) => (
+        <li key={index}>
+          <b>{money(loop.amount)}<small>off each of {loop.names.length} debts</small></b>
+          <div className="route">{[...loop.names, loop.names[0]].map((id, at) => <span key={at}>{at ? <ArrowRight size={13} aria-label="owes" /> : null}<Firm id={id} names={names} short /></span>)}</div>
+        </li>
+      ))}</ul>
+    </Card>
   );
 }
 
 function BookPanel({ setFocus }) {
   const { book, phase, mode } = useDesk();
   const locked = ["running", "settling", "settled"].includes(phase) || mode === "list";
+  const most = Math.max(1, ...book.map((line) => line.amount));
+  const group = (title, icon, tone, test) => {
+    const lines = book.filter(test);
+    return (
+      <Card icon={icon} title={title} tone={tone} note={money(lines.reduce((total, line) => total + line.amount, 0))}>
+        <ul className="book">
+          {lines.map((line) => (
+            <li key={line.ref} className={`${line.hold ? "is-held" : ""} ${line.amount === 0 ? "is-gone" : ""}`} onPointerEnter={() => setFocus({ from: line.from, to: line.to })} onPointerLeave={() => setFocus(null)}>
+              <div><Firm id={line.from === ME.id ? line.to : line.from} /><span>{line.what}, {line.ref}</span></div>
+              <strong>{line.amount === 0 ? "Cleared" : line.hold ? "Kept out" : money(line.amount)}</strong>
+              <button type="button" role="switch" aria-checked={!line.hold} aria-label={`Let ${line.ref} into clearing`} disabled={locked} onClick={() => desk.setHold(line.ref, !line.hold)}><i /></button>
+              <i className="weight" aria-hidden="true"><b style={{ width: `${(line.hold ? 0 : line.amount / most) * 100}%` }} /></i>
+            </li>
+          ))}
+        </ul>
+      </Card>
+    );
+  };
   return (
     <div className="panel-body">
-      <h3>Invoices in your book</h3>
-      <p>Switch one off to keep it out, for example while you dispute it. Your book stays in this tab.</p>
-      <ul className="book">
-        {book.map((line) => {
-          const owe = line.from === ME.id;
-          const other = nameOf(owe ? line.to : line.from);
-          return (
-            <li key={line.ref} className={`${line.hold ? "is-held" : ""} ${line.amount === 0 ? "is-gone" : ""}`} onPointerEnter={() => setFocus({ from: line.from, to: line.to })} onPointerLeave={() => setFocus(null)}>
-              <div><b>{owe ? `You owe ${other}` : `${other} owes you`}</b><span>{line.what}, invoice {line.ref}</span></div>
-              <strong className={owe ? "owe" : "owed"}>{line.amount === 0 ? "Cleared" : money(line.amount)}</strong>
-              <button type="button" role="switch" aria-checked={!line.hold} aria-label={`Let ${line.ref} into clearing`} disabled={locked} onClick={() => desk.setHold(line.ref, !line.hold)}><i /></button>
-            </li>
-          );
-        })}
-      </ul>
+      <p className="lead">Switch an invoice off to keep it out, for example while you dispute it. Your book stays in this tab.</p>
+      {group("You owe", ArrowUpRight, "is-owe", (line) => line.from === ME.id)}
+      {group("Owed to you", ArrowDown, "is-owed", (line) => line.to === ME.id)}
     </div>
   );
 }
@@ -432,22 +518,32 @@ function BookPanel({ setFocus }) {
 function ProofPanel() {
   const { result, inside, mine, mode } = useDesk();
   if (!result) {
-    return <div className="panel-body"><h3>The proof appears after a round</h3><p>Every round ends with two totals: what cancelled, and the most that could have. They come from different sums, and they must be equal.</p></div>;
+    return (
+      <div className="panel-body">
+        <Card icon={ShieldCheck} title="The proof appears after a round">
+          <p>Every round ends with two totals: what cancelled, and the most that could have. They come from different sums, and they must be equal.</p>
+          <div className="meters is-empty"><div><span>Cancelled</span><i /></div><div><span>Most possible</span><i /></div></div>
+        </Card>
+      </div>
+    );
   }
   const levels = inside ? [...Map.groupBy(inside.firms, (firm) => firm.level)].sort((a, b) => b[0] - a[0]) : [];
+  const names = inside?.firms.map((firm) => firm.id);
+  const share = (value) => `${result.owed ? (value / result.owed) * 100 : 0}%`;
   return (
     <div className="panel-body">
-      <h3><ShieldCheck size={26} aria-hidden="true" />Nothing better is possible</h3>
-      <div className="scales">
-        <div><span>Cancelled</span><b>{money(result.cleared)}</b></div>
-        <i aria-label="equals">=</i>
-        <div><span>Most possible</span><b>{money(result.bound)}</b></div>
-      </div>
-      <p>The second total is a ceiling worked out from the firms' levels alone. Reaching the ceiling means the answer is the best one.</p>
-      {levels.length ? (
-        <ol className="levels">{levels.map(([level, firms]) => <li key={level}>{firms.map((firm) => <span key={firm.id}>{nameOf(firm.id)}</span>)}</li>)}</ol>
-      ) : <p className="fine">{mode === "town" ? "Look inside all six firms on the Round tab to see every level." : ""}</p>}
-      {mine ? <p>Your own check: {mine.partners.every((partner) => partner.oweAfter === 0 || partner.step <= -1) ? "every invoice you still owe runs down at least one level." : "failed."}</p> : null}
+      <Card tone="is-hero">
+        <h3><ShieldCheck size={20} aria-hidden="true" />Nothing better is possible</h3>
+        <div className="meters">
+          <div><span>Cancelled</span><b>{money(result.cleared)}</b><i><motion.u initial={{ width: 0 }} animate={{ width: share(result.cleared) }} transition={{ duration: 0.9 }} /></i></div>
+          <div><span>Most possible</span><b>{money(result.bound)}</b><i><motion.u initial={{ width: 0 }} animate={{ width: share(result.bound) }} transition={{ duration: 0.9, delay: 0.15 }} /></i></div>
+        </div>
+        <p>The second total is a ceiling worked out from the firms' levels alone. Reaching it means the answer is the best one.</p>
+      </Card>
+      <Card icon={Layers3} title="Levels">
+        {levels.length ? <><p>Every debt that is left runs down this ladder.</p><ol className="levels">{levels.map(([level, firms], index) => <li key={level} style={{ "--step": index }}>{firms.map((firm) => <Firm key={firm.id} id={firm.id} names={names} />)}</li>)}</ol></> : <p>{mode === "town" ? "Look inside all six firms on the Round tab to see every level." : ""}</p>}
+        {mine ? <p className="signed"><Check size={16} aria-hidden="true" />{mine.partners.every((partner) => partner.oweAfter === 0 || partner.step <= -1) ? "Your own check passed: every invoice you still owe runs down." : "Your own check failed."}</p> : null}
+      </Card>
       {inside ? <Kept /> : null}
     </div>
   );
@@ -455,7 +551,7 @@ function ProofPanel() {
 
 function Kept() {
   const { keptOut } = desk.describeInside();
-  return keptOut.length ? <div className="loops"><h4>Kept out of the round</h4><ul>{keptOut.map((line) => <li key={line}><CircleSlash2 size={18} aria-hidden="true" /><span>{line}</span></li>)}</ul></div> : null;
+  return keptOut.length ? <Card icon={CircleSlash2} title="Kept out of the round" note={`${keptOut.length}`}><ul className="kept">{keptOut.map((line) => <li key={line}>{line}</li>)}</ul></Card> : null;
 }
 
 const SAMPLE = "Ravi owes Meena 900\nMeena owes Joseph 700\nJoseph owes Ravi 650\nJoseph owes Farah 300\nFarah owes Meena 420\nRavi owes Farah 150";
@@ -465,13 +561,21 @@ function ListPanel({ onRun }) {
   const [text, setText] = useState(list?.text || SAMPLE);
   useEffect(() => { if (list?.text) { setText(list.text); } }, [list?.text]);
   const run = async () => { if ((await desk.loadList(text)).ok) { onRun(); } };
+  const read = Debts.parse(text);
+  const total = read.debts.reduce((sum, debt) => sum + debt.amount, 0);
   return (
     <div className="panel-body">
-      <h3>Who owes whom?</h3>
-      <p>Flatmates, a market, a co-op, a trip. Write one debt on each line. It is worked out in this tab and sent nowhere.</p>
-      <textarea aria-label="Debts, one on each line" value={text} spellCheck={false} onChange={(event) => setText(event.target.value)} rows={8} />
-      {list?.problems?.length ? <p role="alert" className="problem">{list.problems.join(" ")}</p> : null}
-      <Pull className="is-gold" onClick={run} disabled={phase === "running"}><Scale size={18} aria-hidden="true" />Find what cancels</Pull>
+      <Card icon={ListPlus} title="Who owes whom?" note="Stays in this tab">
+        <p>Flatmates, a market, a co-op, a trip. Write one debt on each line.</p>
+        <textarea aria-label="Debts, one on each line" value={text} spellCheck={false} onChange={(event) => setText(event.target.value)} rows={7} />
+        {read.problems.length && text.trim() ? <p role="alert" className="problem">{read.problems[0]}</p> : null}
+        <Pull className="is-gold" onClick={run} disabled={phase === "running" || read.problems.length > 0}><Scale size={16} aria-hidden="true" />Find what cancels</Pull>
+      </Card>
+      <dl className="stats">
+        <div><dt>People</dt><dd>{read.names.length}</dd></div>
+        <div><dt>Debts</dt><dd>{read.debts.length}</dd></div>
+        <div><dt>Total owed</dt><dd>{money(total)}</dd></div>
+      </dl>
     </div>
   );
 }
@@ -524,18 +628,47 @@ function DeskSection() {
   }), []);
   const look = async () => { setLooking(true); await desk.lookInside(); setLooking(false); };
 
-  const sum = (test) => (mine && phase !== "settled"
-    ? mine.partners.reduce((total, partner) => total + (test === "owe" ? partner.oweAfter : partner.owedAfter), 0) + book.filter((line) => line.hold && (line.from === ME.id) === (test === "owe")).reduce((total, line) => total + line.amount, 0)
-    : book.filter((line) => (line.from === ME.id) === (test === "owe")).reduce((total, line) => total + line.amount, 0));
+  const mineOf = (test, when) => {
+    const key = `${test}${when}`;
+    const held = book.filter((line) => line.hold && (line.from === ME.id) === (test === "owe")).reduce((total, line) => total + line.amount, 0);
+    return mine.partners.reduce((total, partner) => total + partner[key], 0) + held;
+  };
+  const inBook = (test) => book.filter((line) => (line.from === ME.id) === (test === "owe")).reduce((total, line) => total + line.amount, 0);
+  const own = (test, name, icon, idle) => {
+    const before = mine ? mineOf(test, "") : inBook(test);
+    const now = mine ? mineOf(test, "After") : before;
+    const foot = !mine ? idle : phase === "settled" ? `Down from ${money(before)}` : `Once signed. Now ${money(before)}`;
+    return { name: name, value: now, icon: icon, tone: `is-${test}`, left: before ? now / before : 0, foot: foot };
+  };
+  const owed = result?.owed || 0;
+  const cleared = result?.cleared || 0;
+  const part = owed ? cleared / owed : 0;
+  const cash = { name: "Cash moved", value: 0, icon: Banknote, tone: "is-cash", left: 0, foot: result ? "Every net position is unchanged" : "None is needed" };
   const tiles = mode === "town"
-    ? [["You owe", sum("owe"), ArrowUpRight, "owe"], ["Owed to you", sum("owed"), ArrowDown, "owed"], ["Town debt cancelled", result?.cleared || 0, Scale, ""], ["Cash moved", 0, Banknote, ""]]
-    : [["Owed in your list", result?.owed || 0, ListPlus, ""], ["Cancels", result?.cleared || 0, Scale, "owed"], ["Still to pay", (result?.owed || 0) - (result?.cleared || 0), ArrowUpRight, "owe"], ["Cash moved", 0, Banknote, ""]];
+    ? [
+      own("owe", "You owe", ArrowUpRight, "To 2 firms"),
+      own("owed", "Owed to you", ArrowDown, "By 3 firms"),
+      { name: "Town debt cancelled", value: cleared, icon: Scale, tone: "is-main", left: part, foot: result ? `${Math.round(part * 100)}% of ${money(owed)} owed` : "Run a round to find out" },
+      cash,
+    ]
+    : [
+      { name: "Owed in your list", value: owed, icon: ListPlus, tone: "is-owe", left: 1, foot: `${inside?.debts.length || 0} debts` },
+      { name: "Cancels", value: cleared, icon: Scale, tone: "is-main", left: part, foot: `${Math.round(part * 100)}% of the total` },
+      { name: "Still to pay", value: owed - cleared, icon: ArrowUpRight, tone: "is-owed", left: 1 - part, foot: `${inside?.debts.filter((debt) => debt.after > 0).length || 0} debts left` },
+      cash,
+    ];
 
   return (
     <section className="desk" id="desk" aria-labelledby="desk-title">
       <div className="desk-head">
         <div className="desk-title"><h2 id="desk-title">The clearing desk</h2><LivePill /></div>
-        <dl className="tiles">{tiles.map(([name, value, Icon, tone]) => <div key={name} className={tone}><dt><Icon size={18} aria-hidden="true" />{name}</dt><dd><Money value={value} /></dd></div>)}</dl>
+        <dl className="kpis">{tiles.map(({ name, value, icon: Icon, tone, left, foot }) => (
+          <div key={name} className={tone}>
+            <dt><span className="card-icon"><Icon size={17} aria-hidden="true" /></span>{name}</dt>
+            <dd><Money value={value} /></dd>
+            <dd className="kpi-foot"><i aria-hidden="true"><motion.b initial={false} animate={{ width: `${left * 100}%` }} transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }} /></i>{foot}</dd>
+          </div>
+        ))}</dl>
       </div>
       <div className="desk-body">
         <div className="desk-stage">
@@ -554,7 +687,7 @@ function DeskSection() {
             {TABS.map(([id, name, Icon]) => (
               <button type="button" role="tab" key={id} id={`tab-${id}`} aria-selected={tab === id} aria-controls="desk-tabpanel" onClick={() => setTab(id)}>
                 {tab === id ? <motion.i layoutId="tab" transition={{ type: "spring", stiffness: 420, damping: 36 }} /> : null}
-                <Icon size={18} aria-hidden="true" /><span>{name}</span>
+                <Icon size={16} aria-hidden="true" /><span>{name}</span>
               </button>
             ))}
           </div>
@@ -586,10 +719,10 @@ export function Top() {
 // After the assistant.
 
 const LEARNS = [
-  ["Your trading partner", "The invoices it already shares with you, and how much of them clears", "Anything about your other partners"],
-  ["Every other firm in the round", "Who is taking part, and the three town totals", "That you trade with anyone, or for how much"],
-  ["Your browser, which carries the envelopes", "Who is taking part, how many steps it took and whose turn it was", "What any envelope says, or which ones are decoys"],
-  ["This website's server", "Nothing: rounds never pass through it", "Your book, the firms you asked and the result"],
+  ["Your trading partner", "The invoices it already shares with you, and how much of them clears", "Anything about your other partners", Handshake],
+  ["Every other firm in the round", "Who is taking part, and the three town totals", "That you trade with anyone, or for how much", Users],
+  ["Your browser, which carries the envelopes", "Who is taking part, how many steps it took and whose turn it was", "What any envelope says, or which ones are decoys", Mail],
+  ["This website's server", "Nothing: rounds never pass through it", "Your book, the firms you asked and the result", Server],
 ];
 
 const LIMITS = [
@@ -598,6 +731,17 @@ const LIMITS = [
   ["A partner can learn a little.", "The numbers two partners exchange hint at how much slack the other has. Several firms working together could piece together more."],
   ["Signing here is a demo.", "Real set-off needs an agreement between the firms, and the tax treatment depends on where they are."],
 ];
+
+const AGENTS = [
+  [MessagesSquare, "Desk agent", "Talks to you and runs rounds. It cannot sign."],
+  [FileSignature, "Signing clerk", "The only agent that can sign, and your browser asks you first."],
+  [ListPlus, "List reader", "Reads pasted messages. It has no tools, so a trick in the text has nothing to use."],
+  [Globe, "Five firm clerks", "Live on the firms' own sites and answer for their house rules."],
+];
+
+export function Agents() {
+  return <ul className="agent-cards">{AGENTS.map(([Icon, name, text]) => <li key={name}><span className="card-icon"><Icon size={18} aria-hidden="true" /></span><div><b>{name}</b>{text}</div></li>)}</ul>;
+}
 
 const PEOPLE = [
   ["Jayanth Dolai", "Maker, on LinkedIn", "https://www.linkedin.com/in/jayanth-dolai-7b115213a/", UserRound],
@@ -609,12 +753,13 @@ export function End() {
     <>
       <section className="privacy" id="privacy" aria-labelledby="privacy-title">
         <h2 id="privacy-title">Who learns what</h2>
-        <div className="learns">
-          <table>
-            <thead><tr><th>Who</th><th><Eye size={18} aria-hidden="true" />Learns</th><th><EyeOff size={18} aria-hidden="true" />Does not learn</th></tr></thead>
-            <tbody>{LEARNS.map(([who, yes, no]) => <tr key={who}><th scope="row">{who}</th><td>{yes}</td><td>{no}</td></tr>)}</tbody>
-          </table>
-        </div>
+        <div className="learns">{LEARNS.map(([who, yes, no, Icon]) => (
+          <article key={who} className="learn">
+            <span className="card-icon"><Icon size={18} aria-hidden="true" /></span>
+            <h3>{who}</h3>
+            <dl><dt><Eye size={15} aria-hidden="true" />Learns</dt><dd>{yes}</dd><dt><EyeOff size={15} aria-hidden="true" />Does not learn</dt><dd>{no}</dd></dl>
+          </article>
+        ))}</div>
         <div className="limits">
           <h2>What it cannot do</h2>
           <ul>{LIMITS.map(([lead, rest]) => <li key={lead}><b>{lead}</b> {rest}</li>)}</ul>

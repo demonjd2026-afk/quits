@@ -92,7 +92,7 @@ function Spool({ node, dye, known, label, sub, places, active, wrap, size, aside
           <meshPhysicalMaterial ref={yarn} roughness={0.92} sheen={0.25} sheenRoughness={0.6} envMapIntensity={0.55} bumpMap={wrap} bumpScale={3} />
         </mesh>
       </group>
-      <Follow id={node.id} places={places} drop={0.3 * size + 0.04} aside={aside ? 0.66 * size + 0.06 : 0}>
+      <Follow id={node.id} places={places} drop={0.3 * size + 0.04} aside={aside ? (0.66 * size + 0.06) * (aside < 0 ? -1 : 1) : 0}>
         <div className={`spool-label ${active ? "is-active" : ""}`}><strong>{label}</strong>{sub ? <span>{sub}</span> : null}</div>
       </Follow>
     </>
@@ -108,7 +108,7 @@ function Follow({ id, places, drop, aside, children }) {
     }
     anchor.current.position.set(now.x + aside, aside ? now.y + 0.14 : now.y - drop, now.z + 0.35);
   });
-  return <group ref={anchor}><Html center={!aside} zIndexRange={[8, 7]} style={{ pointerEvents: "none" }}>{children}</Html></group>;
+  return <group ref={anchor}><Html center={!aside} className={aside < 0 ? "is-left" : ""} zIndexRange={[8, 7]} style={{ pointerEvents: "none" }}>{children}</Html></group>;
 }
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -287,12 +287,15 @@ export function Town({ nodes, threads, levels = false, known = () => true, activ
   const deep = Math.max(1, -lowest);
   const spool = levels && deep > 2 ? size * 0.68 : size;
   const goals = new Map();
+  // In the proof view the first firm of a shared level has its name on the left.
+  const sides = new Map();
   if (levels) {
     const rows = Map.groupBy(nodes, (node) => node.level || 0);
     for (const [level, row] of rows) {
       row.forEach((node, index) => {
-        const spread = Math.min(3.7, 8 / Math.max(1, row.length));
-        goals.set(node.id, [(index - (row.length - 1) / 2) * spread + (level % 2 ? 0.95 : -0.95) * (rows.size > 1 ? 1 : 0) - 0.55, 2.3 - ((-level) / deep) * (deep > 2 ? 4.1 : 3.9), 0.5 * (level % 2)]);
+        sides.set(node.id, row.length > 1 && index === 0 ? -1 : 1);
+        const spread = Math.min(3.1, 8 / Math.max(1, row.length));
+        goals.set(node.id, [(index - (row.length - 1) / 2) * spread + (level % 2 ? 0.95 : -0.95) * (rows.size > 1 ? 1 : 0) - 0.1, 2.3 - ((-level) / deep) * (deep > 2 ? 4.1 : 3.9), 0.5 * (level % 2)]);
       });
     }
   } else {
@@ -329,7 +332,7 @@ export function Town({ nodes, threads, levels = false, known = () => true, activ
             <Lightformer intensity={0.9} color="#b9c8ff" position={[6, 1, -2]} rotation={[0, -Math.PI / 2, 0]} scale={[8, 3, 1]} />
           </Environment>
           {nodes.map((node, index) => (
-            <Spool key={node.id} node={node} dye={DYES[index % DYES.length]} known={known(node.id)} label={node.label} sub={node.sub} places={places} active={active === node.id} wrap={wrap} size={spool} aside={levels} />
+            <Spool key={node.id} node={node} dye={DYES[index % DYES.length]} known={known(node.id)} label={node.label} sub={node.sub} places={places} active={active === node.id} wrap={wrap} size={spool} aside={levels ? sides.get(node.id) : 0} />
           ))}
           {threads.map((thread, index) => (
             <Thread key={`${thread.from}>${thread.to}`} thread={thread} places={places} widest={widest} twist={twist} lit={touches(thread)} dim={Boolean(focus) && !touches(thread)} size={spool} at={[0.48, 0.6, 0.54][index % 3]} />

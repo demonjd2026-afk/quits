@@ -23,16 +23,13 @@
   <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
     <div class="assistant-intro">
       <h2 id="assistant-heading">Ask instead of clicking</h2>
-      <p>The assistant uses the same controls as the page. It can run a round, explain the proof, or read a messy message about who owes whom.</p>
-      <ul class="agent-list">
-        <li><strong>Desk agent</strong> talks to you and runs rounds. It cannot sign.</li>
-        <li><strong>Signing clerk</strong> is the only agent that can sign, and your browser asks you first.</li>
-        <li><strong>List reader</strong> reads pasted messages. It has no tools, so a trick in the text has nothing to use.</li>
-        <li><strong>Five firm clerks</strong> live on the firms' own sites and answer for their house rules.</li>
-      </ul>
-      <p class="assistant-note">Your messages and what the page shows go to the AI provider in the settings. Nothing is signed until you agree.</p>
-      <p id="assistant-status" role="status">Connecting the assistant. If this message stays, it could not load, and the page still works without it.</p>
+      <div>
+        <p>The assistant uses the same controls as the page. It can run a round, explain the proof, or read a messy message about who owes whom.</p>
+        <p class="assistant-note">Your messages and what the page shows go to the AI provider in the settings. Nothing is signed until you agree.</p>
+        <p id="assistant-status" role="status">Connecting the assistant. If this message stays, it could not load, and the page still works without it.</p>
+      </div>
     </div>
+    <div id="agents-root"></div>
     <div id="agent-app">
       <div data-ns-slot="header"></div>
       <div class="assistant-panels">
