@@ -38104,6 +38104,13 @@ var CN = ({ icon: e, tone: t = "" }) => /* @__PURE__ */ $.jsx("i", {
 		}),
 		/* @__PURE__ */ $.jsxs("a", {
 			className: "chip",
+			href: "https://youtu.be/zqQhL4-AQCw",
+			target: "_blank",
+			rel: "noreferrer",
+			children: [/* @__PURE__ */ $.jsx(_t, { "aria-hidden": "true" }), "Video"]
+		}),
+		/* @__PURE__ */ $.jsxs("a", {
+			className: "chip",
 			href: "https://github.com/demonjd2026-afk/quits",
 			target: "_blank",
 			rel: "noreferrer",
@@ -38115,13 +38122,6 @@ var CN = ({ icon: e, tone: t = "" }) => /* @__PURE__ */ $.jsx("i", {
 			target: "_blank",
 			rel: "noreferrer",
 			children: [/* @__PURE__ */ $.jsx(ye, { "aria-hidden": "true" }), "LinkedIn"]
-		}),
-		/* @__PURE__ */ $.jsxs("a", {
-			className: "chip",
-			href: "https://cognizant-agenticweb.devpost.com/",
-			target: "_blank",
-			rel: "noreferrer",
-			children: [/* @__PURE__ */ $.jsx(an, { "aria-hidden": "true" }), "Challenge"]
 		})
 	]
 }), EN = [
@@ -38191,7 +38191,12 @@ var CN = ({ icon: e, tone: t = "" }) => /* @__PURE__ */ $.jsx("i", {
 				children: [
 					/* @__PURE__ */ $.jsxs("p", {
 						className: "for",
-						children: [/* @__PURE__ */ $.jsx(an, { "aria-hidden": "true" }), "Open Agentic Web Challenge"]
+						children: [/* @__PURE__ */ $.jsx(an, { "aria-hidden": "true" }), /* @__PURE__ */ $.jsx("a", {
+							href: "https://cognizant-agenticweb.devpost.com/",
+							target: "_blank",
+							rel: "noreferrer",
+							children: "Open Agentic Web Challenge"
+						})]
 					}),
 					/* @__PURE__ */ $.jsx("h1", { children: "Everyone owes someone. Nobody needs the cash." }),
 					/* @__PURE__ */ $.jsx("p", {

@@ -18,10 +18,9 @@
 
 **What's next.** Connecting real accounts, and clearing chains with a small amount of cash placed where it settles the most.
 
-## Before submitting
+## Links
 
-- [ ] Deploy the six Workers and open the live site
-- [ ] Set the three `QUITS_LLM_*` secrets with a spending limit on the key, and try the assistant
-- [ ] Run the challenge's conformance check on the live address
-- [ ] Record the video, under 2 minutes, with your own live voice
-- [ ] Add screenshots and `docs/thumbnail.png`
+- Live app: https://quits.jayanthdolai.workers.dev/
+- Video: https://youtu.be/zqQhL4-AQCw
+- Presentation: https://demonjd2026-afk.github.io/quits/
+- Source: https://github.com/demonjd2026-afk/quits

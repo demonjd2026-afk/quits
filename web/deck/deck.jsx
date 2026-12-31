@@ -55,9 +55,9 @@ const Firm = ({ id }) => <span className="firm"><i style={{ background: DYE[id] 
 const Links = ({ first }) => (
   <p className="links">
     <a className="button" href={LIVE} target="_blank" rel="noreferrer"><MousePointerClick aria-hidden="true" />{first}</a>
+    <a className="chip" href="https://youtu.be/zqQhL4-AQCw" target="_blank" rel="noreferrer"><Play aria-hidden="true" />Video</a>
     <a className="chip" href="https://github.com/demonjd2026-afk/quits" target="_blank" rel="noreferrer"><Link2 aria-hidden="true" />GitHub</a>
     <a className="chip" href="https://www.linkedin.com/in/jayanth-dolai-7b115213a/" target="_blank" rel="noreferrer"><IdCard aria-hidden="true" />LinkedIn</a>
-    <a className="chip" href="https://cognizant-agenticweb.devpost.com/" target="_blank" rel="noreferrer"><Trophy aria-hidden="true" />Challenge</a>
   </p>
 );
 
@@ -106,7 +106,7 @@ function Cover({ beat }) {
   return (
     <>
       <div className="words cover">
-        <p className="for"><Trophy aria-hidden="true" />Open Agentic Web Challenge</p>
+        <p className="for"><Trophy aria-hidden="true" /><a href="https://cognizant-agenticweb.devpost.com/" target="_blank" rel="noreferrer">Open Agentic Web Challenge</a></p>
         <h1>Everyone owes someone. Nobody needs the cash.</h1>
         <p className="lead">Quits lets firms' own websites find the loops of unpaid invoices between them, and cancel them together.</p>
         <Links first="Try it live" />
